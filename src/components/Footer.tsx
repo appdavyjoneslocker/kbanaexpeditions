@@ -1,5 +1,6 @@
 import { KbanaLogo } from './KbanaLogo';
 import { INSTAGRAM_HANDLE, INSTAGRAM_URL } from '../config/media';
+import { BRAND_COPY } from '../config/brand';
 
 interface FooterProps {
   onNavigateToForm: () => void;
@@ -7,13 +8,16 @@ interface FooterProps {
 
 export function Footer({ onNavigateToForm }: FooterProps) {
   return (
-    <footer className="bg-[#000000] border-t border-white/[0.12] px-6 py-16 sm:px-8 sm:py-20">
+    <footer className="bg-[#000000] border-t border-white/[0.12] px-6 pt-10 pb-20 sm:px-8 sm:py-16">
       <div className="max-w-[1360px] mx-auto">
-        <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-8 pb-12 border-b border-white/[0.12]">
+        <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-6 sm:gap-8 pb-8 sm:pb-12 border-b border-white/[0.12]">
           <div className="space-y-4">
-            <KbanaLogo size="md" />
-            <p className="text-sm text-[#A3A39E] max-w-md">
-              No sabemos quedarnos quietos. Expediciones de buceo diseñadas para explorar los mejores fondos marinos en grupo.
+            <KbanaLogo size="md" variant="outline-white" />
+            <p className="text-sm text-[#A3A39E] max-w-md leading-relaxed">
+              {BRAND_COPY.heroSubheadline}
+            </p>
+            <p className="kbana-script text-lg text-[#F4F4F0]/75">
+              {BRAND_COPY.manifestoTagline}
             </p>
           </div>
 
@@ -22,7 +26,7 @@ export function Footer({ onNavigateToForm }: FooterProps) {
               href={INSTAGRAM_URL}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center justify-center gap-2 border border-white/[0.25] hover:border-[#F4F4F0] hover:bg-[#F4F4F0] text-[#F4F4F0] hover:text-[#000000] font-mono uppercase tracking-widest text-xs px-5 py-3.5 transition-colors"
+              className="inline-flex items-center justify-center gap-2 border border-white/[0.25] hover:border-[#F4F4F0] hover:bg-[#F4F4F0] text-[#F4F4F0] hover:text-[#000000] font-mono uppercase tracking-[0.14em] text-xs px-5 py-3.5 transition-colors"
             >
               <span>{INSTAGRAM_HANDLE}</span>
               <span aria-hidden="true">↗</span>
@@ -31,7 +35,7 @@ export function Footer({ onNavigateToForm }: FooterProps) {
             <button
               type="button"
               onClick={onNavigateToForm}
-              className="inline-flex items-center justify-center gap-2 bg-white hover:bg-[#F4F4F0] text-[#000000] font-mono uppercase tracking-widest text-xs font-medium px-6 py-3.5 transition-colors cursor-pointer"
+              className="inline-flex items-center justify-center gap-2 bg-[#FFFFFF] hover:bg-[#F4F4F0] text-[#000000] text-xs font-semibold uppercase tracking-[0.14em] px-6 py-3.5 transition-colors cursor-pointer"
             >
               <span>Inscribirme ahora</span>
               <span aria-hidden="true">↑</span>
@@ -39,23 +43,23 @@ export function Footer({ onNavigateToForm }: FooterProps) {
           </div>
         </div>
 
-        <div className="pt-7 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 font-mono uppercase tracking-widest text-[11px] text-[#A3A39E]">
-          <p>© {new Date().getFullYear()} KBANA EXPEDITIONS</p>
+        <div className="pt-7 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 font-mono uppercase tracking-[0.14em] text-[11px] text-[#A3A39E]">
+          <p>© {new Date().getFullYear()} KBANA Expeditions</p>
           <div className="flex flex-wrap items-center gap-5 sm:gap-6">
             <a href="#expediciones" className="hover:text-[#F4F4F0] transition-colors">
-              EXPEDICIONES
+              Expediciones
             </a>
             <a href="#experiencia" className="hover:text-[#F4F4F0] transition-colors">
-              LA EXPERIENCIA
+              La Experiencia
             </a>
             <a href="#comunidad" className="hover:text-[#F4F4F0] transition-colors">
-              COMUNIDAD
+              Comunidad
             </a>
             <a href="#faq" className="hover:text-[#F4F4F0] transition-colors">
               FAQ
             </a>
             <a href="#inscripcion" className="hover:text-[#F4F4F0] transition-colors">
-              INSCRIPCIÓN
+              Inscripción
             </a>
           </div>
         </div>

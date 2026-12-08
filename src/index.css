@@ -4,8 +4,13 @@
 @layer base {
   :root {
     color-scheme: dark;
-    --font-display: 'Archivo', sans-serif;
-    --font-body: 'Archivo', sans-serif;
+    /* Manual de Marca KBANA:
+       - Títulos: Moderniz Regular (ancho, geométrico, recto en mayúsculas)
+       - Textos: Avenir Next (legible, limpio y equilibrado)
+       - Anotaciones: Fine Signature (manuscrita espontánea) */
+    --font-display: 'Moderniz', 'Unbounded', sans-serif;
+    --font-body: 'Avenir Next', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-script: 'Fine Signature', 'Caveat', cursive;
     --font-mono: 'JetBrains Mono', monospace;
   }
 
@@ -32,8 +37,26 @@
     transition: background-color 9999s ease-out 0s;
   }
 
+  .theme-light input:-webkit-autofill,
+  .theme-light input:-webkit-autofill:hover,
+  .theme-light input:-webkit-autofill:focus,
+  .theme-light input:-webkit-autofill:active {
+    -webkit-box-shadow: 0 0 0 1000px #FFFFFF inset !important;
+    box-shadow: 0 0 0 1000px #FFFFFF inset !important;
+    -webkit-text-fill-color: #0A0A0A !important;
+    caret-color: #0A0A0A !important;
+  }
+
   h1, h2, h3, h4, .font-display {
     font-family: var(--font-display);
+  }
+
+  .font-body {
+    font-family: var(--font-body);
+  }
+
+  .font-script {
+    font-family: var(--font-script);
   }
 
   .font-mono {
@@ -42,12 +65,19 @@
   }
 }
 
+/* Tipografía de títulos del manual: Moderniz Regular (recta, sólida, sin cursiva) */
 .kbana-type {
   font-family: var(--font-display);
-  font-weight: 900;
-  font-style: italic;
+  font-weight: 700;
+  font-style: normal;
   text-transform: uppercase;
-  font-variation-settings: "wdth" 115;
+  letter-spacing: 0.015em;
+}
+
+.kbana-script {
+  font-family: var(--font-script);
+  font-weight: 500;
+  font-style: normal;
 }
 
 .tabular-nums {

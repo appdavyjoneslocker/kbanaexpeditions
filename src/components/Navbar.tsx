@@ -9,7 +9,6 @@ const NAV_LINKS = [
   { href: '#experiencia', id: 'experiencia', label: 'La Experiencia' },
   { href: '#comunidad', id: 'comunidad', label: 'Comunidad' },
   { href: '#faq', id: 'faq', label: 'FAQ' },
-  { href: '#inscripcion', id: 'inscripcion', label: 'Inscripción' },
 ];
 
 export function Navbar() {
@@ -26,7 +25,6 @@ export function Navbar() {
         document.documentElement.scrollHeight - window.innerHeight;
       setScrollProgress(docHeight > 0 ? Math.min(1, Math.max(0, y / docHeight)) : 0);
 
-      // Scroll-spy active section
       const offset = y + 160;
       let current = '';
       for (const link of NAV_LINKS) {
@@ -55,24 +53,24 @@ export function Navbar() {
     <header
       className={`fixed top-0 inset-x-0 z-50 transition-colors duration-200 border-b ${
         scrolled
-          ? 'bg-[#000000]/90 backdrop-blur-md border-white/[0.12]'
+          ? 'bg-[#000000]/92 backdrop-blur-md border-white/[0.12]'
           : 'bg-[#000000]/45 backdrop-blur-sm border-white/[0.08]'
       }`}
     >
-      <div className="max-w-[1360px] mx-auto px-6 sm:px-8 h-16 sm:h-[72px] flex items-center justify-between gap-4 sm:gap-8">
-        {/* Brand wordmark */}
+      <div className="max-w-[1360px] mx-auto px-6 sm:px-8 h-16 flex items-center justify-between gap-8">
+        {/* Zone 1: Brand wordmark (10° manual logo) */}
         <a
           href="#hero"
           aria-label="KBANA Expeditions — Inicio"
           className="inline-flex items-center whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#F4F4F0]"
         >
-          <KbanaLogo size="md" />
+          <KbanaLogo size="md" variant="outline-white" />
         </a>
 
-        {/* Clean single-line editorial navigation links with active scroll-spy underline */}
+        {/* Zone 2: Clean single-line navigation links */}
         <nav
           aria-label="Navegación principal"
-          className="hidden md:flex items-center gap-7 lg:gap-9 font-mono uppercase tracking-widest text-xs"
+          className="hidden md:flex items-center gap-7 lg:gap-9 text-xs font-medium tracking-[0.14em] uppercase"
         >
           {NAV_LINKS.map((link) => {
             const isActive = activeSection === link.id;
@@ -93,16 +91,25 @@ export function Navbar() {
           })}
         </nav>
 
-        {/* Clean borderless mobile menu icon */}
-        <button
-          type="button"
-          onClick={() => setMobileOpen((prev) => !prev)}
-          aria-expanded={mobileOpen}
-          aria-label={mobileOpen ? 'Cerrar menú' : 'Abrir menú'}
-          className="md:hidden inline-flex items-center justify-center w-11 h-11 -mr-2 text-[#F4F4F0] hover:opacity-75 transition-opacity cursor-pointer shrink-0"
-        >
-          {mobileOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
-        </button>
+        {/* Zone 3: Single primary action (desktop) + mobile menu toggle */}
+        <div className="flex items-center gap-3 shrink-0">
+          <a
+            href="#inscripcion"
+            className="hidden md:inline-flex items-center justify-center bg-[#FFFFFF] hover:bg-[#F4F4F0] text-[#000000] text-xs font-semibold uppercase tracking-[0.14em] px-4 py-2 transition-colors whitespace-nowrap shrink-0"
+          >
+            Inscripción
+          </a>
+
+          <button
+            type="button"
+            onClick={() => setMobileOpen((prev) => !prev)}
+            aria-expanded={mobileOpen}
+            aria-label={mobileOpen ? 'Cerrar menú' : 'Abrir menú'}
+            className="md:hidden inline-flex items-center justify-center w-11 h-11 -mr-2 text-[#F4F4F0] hover:opacity-75 transition-opacity cursor-pointer shrink-0"
+          >
+            {mobileOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+          </button>
+        </div>
       </div>
 
       {/* Subtle 1px scroll progress bar */}
@@ -126,28 +133,30 @@ export function Navbar() {
               aria-label="Navegación móvil"
               className="flex flex-col divide-y divide-white/[0.12]"
             >
-              {NAV_LINKS.map((link) => {
-                const isActive = activeSection === link.id;
-                return (
-                  <a
-                    key={link.href}
-                    href={link.href}
-                    onClick={() => setMobileOpen(false)}
-                    className={`py-4 font-mono uppercase tracking-widest text-xs transition-opacity flex items-center justify-between ${
-                      isActive ? 'text-[#F4F4F0] font-medium' : 'text-[#A3A39E]'
-                    }`}
-                  >
-                    <span>{link.label}</span>
-                    {isActive && <span aria-hidden="true">●</span>}
-                  </a>
-                );
-              })}
+              {[...NAV_LINKS, { href: '#inscripcion', id: 'inscripcion', label: 'Inscripción' }].map(
+                (link) => {
+                  const isActive = activeSection === link.id;
+                  return (
+                    <a
+                      key={link.href}
+                      href={link.href}
+                      onClick={() => setMobileOpen(false)}
+                      className={`py-4 text-xs uppercase tracking-[0.16em] transition-opacity flex items-center justify-between ${
+                        isActive ? 'text-[#F4F4F0] font-semibold' : 'text-[#A3A39E]'
+                      }`}
+                    >
+                      <span>{link.label}</span>
+                      {isActive && <span aria-hidden="true">→</span>}
+                    </a>
+                  );
+                }
+              )}
               <a
                 href={INSTAGRAM_URL}
                 target="_blank"
                 rel="noopener noreferrer"
                 onClick={() => setMobileOpen(false)}
-                className="py-4 font-mono uppercase tracking-widest text-xs text-[#A3A39E] hover:text-[#F4F4F0] transition-colors flex items-center justify-between"
+                className="py-4 text-xs uppercase tracking-[0.16em] text-[#A3A39E] hover:text-[#F4F4F0] transition-colors flex items-center justify-between"
               >
                 <span>{INSTAGRAM_HANDLE}</span>
                 <span aria-hidden="true">↗</span>

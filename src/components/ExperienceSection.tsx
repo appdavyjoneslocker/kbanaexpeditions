@@ -1,28 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { motion } from 'motion/react';
 import { Pause, Play, Volume2, VolumeX } from 'lucide-react';
+import { EXPERIENCE_PILLARS } from '../config/expeditions';
 import { MEDIA_ASSETS } from '../config/media';
-
-const PILLARS = [
-  {
-    number: '01',
-    title: 'Grupos con buena vibra',
-    description:
-      'Viajamos en grupos reducidos de buceadores con ganas de compartir mar, charlas de cubierta y cero postureo. Tanto si vienes por tu cuenta como en pareja o con amigos, encajas desde el primer briefing.',
-  },
-  {
-    number: '02',
-    title: 'Inmersiones seleccionadas',
-    description:
-      'Diseñamos cada ruta buscando la mejor ventana del día en cada punto: paredes de coral vivo, pecios históricos, nocturnas y zonas de paso de delfines y pelágicos.',
-  },
-  {
-    number: '03',
-    title: 'Todo organizado para que solo te preocupes de bucear',
-    description:
-      'Barco vida a bordo, pensión completa, traslados locales, botellas, plomos y logística del grupo coordinados de principio a fin. Tú te encargas de ajustar el chaleco.',
-  },
-];
 
 export function ExperienceSection() {
   const [selectedReelIndex, setSelectedReelIndex] = useState(0);
@@ -125,10 +105,10 @@ export function ExperienceSection() {
     <section
       ref={sectionRef}
       id="experiencia"
-      className="relative bg-[#000000] border-t border-white/[0.12] px-6 py-24 sm:px-8 sm:py-32"
+      className="relative scroll-mt-16 bg-[#000000] border-t border-white/[0.12] px-6 py-10 sm:px-8 sm:py-18"
     >
       <div className="max-w-[1360px] mx-auto">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-16 items-start">
           {/* Left: Horizontal Touch-Swipeable 9:16 Vertical Cinema Carousel */}
           <motion.div
             initial={{ opacity: 0, y: 20 }}
@@ -324,20 +304,23 @@ export function ExperienceSection() {
             transition={{ duration: 0.55, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
             className="lg:col-span-7 min-w-0 lg:pt-2"
           >
-            <p className="font-mono uppercase tracking-widest text-xs text-[#A3A39E] mb-4">
-              LA EXPERIENCIA KBANA · CÓMO VIAJAMOS
+            <p className="font-mono uppercase tracking-[0.15em] text-xs text-[#A3A39E] mb-4">
+              La experiencia KBANA · Cómo viajamos
             </p>
-            <h2 className="kbana-type tracking-[-0.01em] text-[#F4F4F0] text-[clamp(1.7rem,3.6vw,2.85rem)] leading-[1.08] [text-wrap:balance] mb-10 sm:mb-12">
+            <h2 className="kbana-type text-[#F4F4F0] text-[clamp(1.6rem,3.4vw,2.65rem)] leading-[1.1] [text-wrap:balance] mb-4">
               Buceo real, ritmo de barco y cero fricción logística.
             </h2>
+            <p className="kbana-script text-xl sm:text-2xl text-[#A3A39E] mb-6 sm:mb-10">
+              Salir · Explorar · Competir · Bailar · Conocer gente
+            </p>
 
             <div className="divide-y divide-white/[0.12] border-t border-b border-white/[0.12]">
-              {PILLARS.map((pillar) => (
-                <div key={pillar.number} className="py-8 sm:py-10 space-y-4">
-                  <div className="font-mono uppercase tracking-widest text-xs text-[#A3A39E] tabular-nums">
-                    PILAR {pillar.number}
+              {EXPERIENCE_PILLARS.map((pillar) => (
+                <div key={pillar.number} className="py-5 sm:py-8 space-y-2.5 sm:space-y-4">
+                  <div className="font-mono uppercase tracking-[0.15em] text-xs text-[#A3A39E] tabular-nums">
+                    Pilar {pillar.number}
                   </div>
-                  <h3 className="kbana-type text-lg sm:text-2xl tracking-[-0.005em] leading-[1.14] text-[#F4F4F0]">
+                  <h3 className="kbana-type text-base sm:text-xl leading-[1.18] text-[#F4F4F0]">
                     {pillar.title}
                   </h3>
                   <p className="text-sm sm:text-base text-[#A3A39E] leading-relaxed max-w-2xl">

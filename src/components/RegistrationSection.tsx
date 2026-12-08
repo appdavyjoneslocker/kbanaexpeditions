@@ -8,6 +8,7 @@ export type Destination2027 = 'Mar Rojo' | 'Raja Ampat' | 'Puedo ir a los dos';
 interface RegistrationSectionProps {
   selectedDestination?: Destination2027;
   focusTrigger?: number;
+  theme?: 'dark' | 'light';
 }
 
 interface FormValues {
@@ -36,7 +37,10 @@ const FORMSUBMIT_ENDPOINT = `https://formsubmit.co/ajax/${RECIPIENT_EMAIL}`;
 export function RegistrationSection({
   selectedDestination = 'Mar Rojo',
   focusTrigger = 0,
+  theme = 'dark',
 }: RegistrationSectionProps) {
+  const isLight = theme === 'light';
+
   const [values, setValues] = useState<FormValues>({
     fullName: '',
     channel: 'WhatsApp',
@@ -237,9 +241,9 @@ export function RegistrationSection({
 
   const completedSteps =
     (values.fullName.trim().length >= 2 ? 1 : 0) +
-    1 + // channel always selected
+    1 +
     (values.contact.trim().length >= 2 ? 1 : 0) +
-    1; // destination always selected
+    1;
 
   const validateSingleField = (field: 'fullName' | 'contact') => {
     const allErrors = validate();
@@ -270,10 +274,29 @@ export function RegistrationSection({
     handleReset();
   };
 
+  const sectionBg = isLight
+    ? 'bg-[#FFFFFF] text-[#0A0A0A] border-black/10 theme-light'
+    : 'bg-[#000000] text-[#F4F4F0] border-white/[0.12]';
+  const borderClass = isLight ? 'border-black/[0.12]' : 'border-white/[0.12]';
+  const divideClass = isLight ? 'divide-black/[0.12]' : 'divide-white/[0.12]';
+  const mutedText = isLight ? 'text-[#525252]' : 'text-[#A3A39E]';
+  const primaryText = isLight ? 'text-[#0A0A0A]' : 'text-[#F4F4F0]';
+  const progressBarColor = isLight ? 'bg-[#0A0A0A]' : 'bg-[#F4F4F0]';
+  const inputBase = isLight
+    ? 'bg-[#FFFFFF] text-[#0A0A0A] placeholder:text-[#737373] caret-[#0A0A0A]'
+    : 'bg-[#000000] text-[#F4F4F0] placeholder:text-[#A3A39E]/55 caret-[#F4F4F0]';
+  const inputBorderNormal = isLight
+    ? 'border-black/25 focus:border-[#0A0A0A]'
+    : 'border-white/[0.22] focus:border-[#F4F4F0]';
+  const inputBorderError = isLight
+    ? 'border-red-600 focus:border-red-700'
+    : 'border-[#FCA5A5]/70 focus:border-[#FCA5A5]';
+  const errorText = isLight ? 'text-red-600' : 'text-[#FCA5A5]';
+
   return (
     <section
       id="inscripcion"
-      className="relative bg-[#000000] border-t border-white/[0.12] px-6 py-24 sm:px-8 sm:py-32"
+      className={`relative scroll-mt-16 border-t px-6 py-10 sm:px-8 sm:py-18 ${sectionBg}`}
     >
       <span id="form" aria-hidden="true" className="absolute top-0 left-0" />
       <div className="max-w-[1360px] mx-auto">
@@ -283,25 +306,36 @@ export function RegistrationSection({
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.15 }}
           transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
-          className="relative pb-12 border-b border-white/[0.12]"
+          className={`relative pb-6 sm:pb-10 border-b ${borderClass}`}
         >
-          <div className="flex flex-wrap items-center justify-between gap-3 font-mono uppercase tracking-widest text-[11px] sm:text-xs text-[#A3A39E] mb-6">
-            <span>PREINSCRIPCIÓN · LISTA PRIORITARIA 2027</span>
+          <div
+            className={`flex flex-wrap items-center justify-between gap-2 sm:gap-3 font-mono uppercase tracking-[0.15em] text-[11px] sm:text-xs mb-4 sm:mb-6 ${mutedText}`}
+          >
+            <span>Preinscripción · Lista prioritaria 2027</span>
             <span className="tabular-nums">
               {isModalOpen
-                ? 'COMPLETADO · 4 / 4'
-                : `PROGRESO · ${completedSteps} / 4 · * OBLIGATORIO`}
+                ? 'Completado · 4 / 4'
+                : `Progreso · ${completedSteps} / 4 · * Obligatorio`}
             </span>
           </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-end">
-            <div className="lg:col-span-7 min-w-0">
-              <h2 className="kbana-type tracking-[-0.01em] text-[#F4F4F0] text-[clamp(1.85rem,4vw,3.35rem)] leading-[1.06] [text-wrap:balance]">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-8 lg:gap-12 items-end">
+            <div className="lg:col-span-7 min-w-0 space-y-2">
+              <h2
+                className={`kbana-type text-[clamp(1.75rem,3.6vw,3rem)] leading-[1.08] [text-wrap:balance] ${primaryText}`}
+              >
                 En la valija van las aletas
               </h2>
+              <p className={`kbana-script text-xl sm:text-2xl ${mutedText}`}>
+                El próximo destino empieza acá
+              </p>
             </div>
             <div className="lg:col-span-5 min-w-0">
-              <p className="text-base sm:text-lg text-[#F4F4F0]/85 leading-relaxed">
+              <p
+                className={`text-base sm:text-lg leading-relaxed ${
+                  isLight ? 'text-[#262626]' : 'text-[#F4F4F0]/85'
+                }`}
+              >
                 ¿Mar Rojo o Raja Ampat? Dejanos tu contacto y te contamos cuándo y dónde nos vamos a bucear.
               </p>
             </div>
@@ -309,7 +343,7 @@ export function RegistrationSection({
 
           <div
             aria-hidden="true"
-            className="absolute bottom-[-1px] left-0 h-[1px] bg-[#F4F4F0] transition-all duration-300 ease-out"
+            className={`absolute bottom-[-1px] left-0 h-[2px] transition-all duration-300 ease-out ${progressBarColor}`}
             style={{
               width: `${((isModalOpen ? 4 : completedSteps) / 4) * 100}%`,
             }}
@@ -317,32 +351,38 @@ export function RegistrationSection({
         </motion.div>
 
         {/* 2-Column Editorial Form Layout */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 pt-12">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-16 pt-7 sm:pt-12">
           {/* Left Column: Logbook Context */}
-          <div className="lg:col-span-4 min-w-0 space-y-8">
-            <div className="border-b border-white/[0.12] pb-8 space-y-3">
-              <p className="font-mono uppercase tracking-widest text-xs text-[#F4F4F0]">
-                01 · SIN COMPROMISO
+          <div className="lg:col-span-4 min-w-0 space-y-5 sm:space-y-8">
+            <div className={`border-b pb-5 sm:pb-8 space-y-2 sm:space-y-3 ${borderClass}`}>
+              <p
+                className={`font-mono uppercase tracking-[0.15em] text-xs ${primaryText}`}
+              >
+                01 · Sin compromiso
               </p>
-              <p className="text-sm text-[#A3A39E] leading-relaxed">
+              <p className={`text-sm leading-relaxed ${mutedText}`}>
                 Anotarte no implica pago inmediato. Nos sirve para organizar el grupo según tu nivel y escribirte antes de abrir plazas públicas.
               </p>
             </div>
 
-            <div className="border-b border-white/[0.12] pb-8 space-y-3">
-              <p className="font-mono uppercase tracking-widest text-xs text-[#F4F4F0]">
-                02 · PRIMERA MITAD DEL 2027
+            <div className={`border-b pb-5 sm:pb-8 space-y-2 sm:space-y-3 ${borderClass}`}>
+              <p
+                className={`font-mono uppercase tracking-[0.15em] text-xs ${primaryText}`}
+              >
+                02 · Primera mitad del 2027
               </p>
-              <p className="text-sm text-[#A3A39E] leading-relaxed">
+              <p className={`text-sm leading-relaxed ${mutedText}`}>
                 Elegí si priorizás Mar Rojo, Raja Ampat o si estás listo para sumarte a las dos expediciones.
               </p>
             </div>
 
             <div className="space-y-3">
-              <p className="font-mono uppercase tracking-widest text-xs text-[#F4F4F0]">
-                03 · CONTACTO DIRECTO
+              <p
+                className={`font-mono uppercase tracking-[0.15em] text-xs ${primaryText}`}
+              >
+                03 · Contacto directo
               </p>
-              <p className="text-sm text-[#A3A39E] leading-relaxed">
+              <p className={`text-sm leading-relaxed ${mutedText}`}>
                 Te contactamos directamente por WhatsApp, Mail o Instagram con fechas, barco y dossier completo.
               </p>
             </div>
@@ -353,13 +393,13 @@ export function RegistrationSection({
             <form
               onSubmit={handleSubmit}
               noValidate
-              className="divide-y divide-white/[0.12] border-t border-b border-white/[0.12]"
+              className={`border-t border-b divide-y ${borderClass} ${divideClass}`}
             >
               {/* Field 1: Nombre completo */}
               <div className="py-6 sm:py-8">
                 <label
                   htmlFor="kbana-full-name"
-                  className="block font-mono uppercase tracking-widest text-xs text-[#F4F4F0] mb-3 sm:mb-4"
+                  className={`block font-mono uppercase tracking-[0.15em] text-xs mb-3 sm:mb-4 ${primaryText}`}
                 >
                   01 · Nombre completo *
                 </label>
@@ -379,14 +419,12 @@ export function RegistrationSection({
                   }}
                   onBlur={() => validateSingleField('fullName')}
                   placeholder="Tu respuesta"
-                  className={`w-full bg-[#000000] border text-[#F4F4F0] placeholder:text-[#A3A39E]/55 caret-[#F4F4F0] text-base sm:text-lg px-4 py-3.5 outline-none transition-colors rounded-none ${
-                    errors.fullName
-                      ? 'border-[#FCA5A5]/70 focus:border-[#FCA5A5]'
-                      : 'border-white/[0.22] focus:border-[#F4F4F0]'
+                  className={`w-full border text-base sm:text-lg px-4 py-3.5 outline-none transition-colors rounded-none ${inputBase} ${
+                    errors.fullName ? inputBorderError : inputBorderNormal
                   }`}
                 />
                 {errors.fullName && (
-                  <p className="mt-2.5 font-mono text-xs text-[#FCA5A5]">
+                  <p className={`mt-2.5 font-mono text-xs ${errorText}`}>
                     {errors.fullName}
                   </p>
                 )}
@@ -394,7 +432,9 @@ export function RegistrationSection({
 
               {/* Field 2: ¿Dónde preferís que te contactemos? */}
               <div className="py-6 sm:py-8">
-                <span className="block font-mono uppercase tracking-widest text-xs text-[#F4F4F0] mb-4">
+                <span
+                  className={`block font-mono uppercase tracking-[0.15em] text-xs mb-4 ${primaryText}`}
+                >
                   02 · ¿Dónde preferís que te contactemos? *
                 </span>
                 <div
@@ -416,10 +456,14 @@ export function RegistrationSection({
                             setErrors((prev) => ({ ...prev, contact: undefined }));
                           }
                         }}
-                        className={`py-3.5 px-4 text-left font-mono uppercase tracking-widest text-xs transition-colors cursor-pointer border flex items-center justify-between min-w-0 ${
+                        className={`py-3.5 px-4 text-left font-mono uppercase tracking-[0.14em] text-xs transition-colors cursor-pointer border flex items-center justify-between min-w-0 ${
                           active
-                            ? 'bg-white text-[#000000] border-white font-medium'
-                            : 'bg-transparent text-[#F4F4F0] border-white/[0.2] hover:border-white/[0.5]'
+                            ? isLight
+                              ? 'bg-[#0A0A0A] text-[#FFFFFF] border-[#0A0A0A] font-medium'
+                              : 'bg-[#FFFFFF] text-[#000000] border-[#FFFFFF] font-medium'
+                            : isLight
+                              ? 'bg-transparent text-[#0A0A0A] border-black/25 hover:border-black/60'
+                              : 'bg-transparent text-[#F4F4F0] border-white/[0.2] hover:border-white/[0.5]'
                         }`}
                       >
                         <span>{channel}</span>
@@ -434,7 +478,7 @@ export function RegistrationSection({
               <div className="py-6 sm:py-8">
                 <label
                   htmlFor="kbana-contact"
-                  className="block font-mono uppercase tracking-widest text-xs text-[#F4F4F0] mb-3 sm:mb-4 leading-relaxed"
+                  className={`block font-mono uppercase tracking-[0.15em] text-xs mb-3 sm:mb-4 leading-relaxed ${primaryText}`}
                 >
                   03 · Déjanos tu contacto. Recordá incluir el código de país si es por WhatsApp *
                 </label>
@@ -467,14 +511,12 @@ export function RegistrationSection({
                   }}
                   onBlur={() => validateSingleField('contact')}
                   placeholder={contactPlaceholder}
-                  className={`w-full bg-[#000000] border text-[#F4F4F0] placeholder:text-[#A3A39E]/55 caret-[#F4F4F0] text-base sm:text-lg px-4 py-3.5 outline-none transition-colors rounded-none ${
-                    errors.contact
-                      ? 'border-[#FCA5A5]/70 focus:border-[#FCA5A5]'
-                      : 'border-white/[0.22] focus:border-[#F4F4F0]'
+                  className={`w-full border text-base sm:text-lg px-4 py-3.5 outline-none transition-colors rounded-none ${inputBase} ${
+                    errors.contact ? inputBorderError : inputBorderNormal
                   }`}
                 />
                 {errors.contact && (
-                  <p className="mt-2.5 font-mono text-xs text-[#FCA5A5]">
+                  <p className={`mt-2.5 font-mono text-xs ${errorText}`}>
                     {errors.contact}
                   </p>
                 )}
@@ -482,7 +524,9 @@ export function RegistrationSection({
 
               {/* Field 4: Destino 2027 */}
               <div className="py-6 sm:py-8">
-                <span className="block font-mono uppercase tracking-widest text-xs text-[#F4F4F0] mb-4 leading-relaxed">
+                <span
+                  className={`block font-mono uppercase tracking-[0.15em] text-xs mb-4 leading-relaxed ${primaryText}`}
+                >
                   04 · ¿Qué destino te interesa más para viajar en la primera mitad del 2027? *
                 </span>
                 <div
@@ -501,10 +545,14 @@ export function RegistrationSection({
                         onClick={() =>
                           setValues((prev) => ({ ...prev, destination: dest }))
                         }
-                        className={`py-3.5 px-4 text-left font-mono uppercase tracking-widest text-xs transition-colors cursor-pointer border flex items-center justify-between gap-2 min-w-0 ${
+                        className={`py-3.5 px-4 text-left font-mono uppercase tracking-[0.12em] text-xs transition-colors cursor-pointer border flex items-center justify-between gap-2 min-w-0 ${
                           active
-                            ? 'bg-white text-[#000000] border-white font-medium'
-                            : 'bg-transparent text-[#F4F4F0] border-white/[0.2] hover:border-white/[0.5]'
+                            ? isLight
+                              ? 'bg-[#0A0A0A] text-[#FFFFFF] border-[#0A0A0A] font-medium'
+                              : 'bg-[#FFFFFF] text-[#000000] border-[#FFFFFF] font-medium'
+                            : isLight
+                              ? 'bg-transparent text-[#0A0A0A] border-black/25 hover:border-black/60'
+                              : 'bg-transparent text-[#F4F4F0] border-white/[0.2] hover:border-white/[0.5]'
                         }`}
                       >
                         <span>{dest}</span>
@@ -518,13 +566,13 @@ export function RegistrationSection({
               {/* Closing Message & Actions */}
               <div className="py-7 sm:py-8 space-y-4">
                 {submitError && (
-                  <p role="alert" className="font-mono text-xs text-[#FCA5A5]">
+                  <p role="alert" className={`font-mono text-xs ${errorText}`}>
                     {submitError}
                   </p>
                 )}
 
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-6">
-                  <p className="text-sm text-[#A3A39E] max-w-sm leading-relaxed">
+                  <p className={`text-sm max-w-sm leading-relaxed ${mutedText}`}>
                     ¡Gracias por anotarte! Nos vemos en el azul, pero antes te escribimos.
                   </p>
 
@@ -533,7 +581,11 @@ export function RegistrationSection({
                       type="button"
                       onClick={handleReset}
                       disabled={isSubmitting}
-                      className="font-mono uppercase tracking-widest text-xs text-[#A3A39E] hover:text-[#F4F4F0] disabled:opacity-40 transition-colors cursor-pointer py-2 text-center"
+                      className={`font-mono uppercase tracking-[0.14em] text-xs disabled:opacity-40 transition-colors cursor-pointer py-2 text-center ${
+                        isLight
+                          ? 'text-[#525252] hover:text-[#0A0A0A]'
+                          : 'text-[#A3A39E] hover:text-[#F4F4F0]'
+                      }`}
                     >
                       Borrar formulario
                     </button>
@@ -541,7 +593,11 @@ export function RegistrationSection({
                     <button
                       type="submit"
                       disabled={isSubmitting}
-                      className="group w-full sm:w-auto inline-flex items-center justify-center gap-3 bg-white hover:bg-[#F4F4F0] disabled:opacity-75 text-[#000000] font-mono uppercase tracking-widest text-xs sm:text-sm font-medium px-8 py-4 transition-colors duration-150 cursor-pointer disabled:cursor-wait"
+                      className={`group w-full sm:w-auto inline-flex items-center justify-center gap-3 disabled:opacity-75 text-xs sm:text-sm font-semibold uppercase tracking-[0.14em] px-8 py-4 transition-colors duration-150 cursor-pointer disabled:cursor-wait ${
+                        isLight
+                          ? 'bg-[#0A0A0A] hover:bg-[#262626] text-[#FFFFFF]'
+                          : 'bg-[#FFFFFF] hover:bg-[#F4F4F0] text-[#000000]'
+                      }`}
                     >
                       {isSubmitting ? (
                         <>
@@ -579,7 +635,7 @@ export function RegistrationSection({
             role="dialog"
             aria-modal="true"
             aria-labelledby="kbana-modal-title"
-            className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-md"
+            className="fixed inset-0 z-[70] flex items-center justify-center bg-black/80 backdrop-blur-md"
             onClick={(e) => {
               if (e.target === e.currentTarget) {
                 handleCloseAndReset();
@@ -591,7 +647,7 @@ export function RegistrationSection({
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: 10, scale: 0.98 }}
               transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
-              className="relative w-full max-w-lg mx-6 p-8 bg-[#0A0D12] border border-white/15"
+              className="relative w-full max-w-lg mx-6 p-8 bg-[#0A0D12] border border-white/15 text-[#F4F4F0]"
             >
               <button
                 type="button"
@@ -602,13 +658,13 @@ export function RegistrationSection({
                 <X className="w-5 h-5" />
               </button>
 
-              <p className="font-mono uppercase tracking-widest text-xs text-[#A3A39E] pr-10 mb-5">
-                SOLICITUD RECIBIDA // KBANA
+              <p className="font-mono uppercase tracking-[0.16em] text-xs text-[#A3A39E] pr-10 mb-5">
+                Solicitud recibida · KBANA
               </p>
 
               <h3
                 id="kbana-modal-title"
-                className="kbana-type text-2xl sm:text-3xl tracking-[-0.01em] text-white leading-[1.1] mb-4"
+                className="kbana-type text-xl sm:text-2xl text-white leading-[1.15] mb-4"
               >
                 ¡Listo! Ya estás en el radar.
               </h3>
