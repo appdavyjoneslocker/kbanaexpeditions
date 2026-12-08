@@ -52,35 +52,35 @@ function buildVideoSource(
 
 const heroSource = buildVideoSource(
   CLOUDINARY_URLS.video1_pecios_y_hero,
-  '/assets/aistudio/VID_20261205_181929_352_ef7f6dea.mp4',
-  'so_3.6,eo_12.6,ac_none,w_1080,f_auto,q_auto'
+  '',
+  'so_4.5,eo_12.6,ac_none,w_1080,f_auto,q_auto'
 );
 
 const capsule1Source = buildVideoSource(
   CLOUDINARY_URLS.video2_27_11,
-  '/assets/aistudio/VID_20261205_181906_270_1d963642.mp4',
+  '',
   'w_720,f_auto,q_auto'
 );
 
 const capsule2Source = buildVideoSource(
   CLOUDINARY_URLS.video3_a_bordo,
-  '/assets/aistudio/VID_20261205_182114_021_c0db9b5a.mp4',
+  '',
   'w_720,f_auto,q_auto'
 );
 
 const capsule3Source = buildVideoSource(
   CLOUDINARY_URLS.video1_pecios_y_hero,
-  '/assets/aistudio/VID_20261205_181929_352_ef7f6dea.mp4',
+  '',
   'w_720,f_auto,q_auto'
 );
 
 export const MEDIA_ASSETS = {
-  // Hero background loop (trimmed server-side when using Cloudinary, or seeked 3.6s–12.6s locally)
+  // Hero background loop (trimmed server-side via Cloudinary 4.5s–12.6s)
   heroVideo: {
     src: heroSource.src,
     poster: '/images/posters/hero-poster.webp',
     isTrimmedStream: heroSource.isCloudinary,
-    startTime: 3.6,
+    startTime: 4.5,
     endTime: 12.6,
     label: 'Ex-01 Mar Rojo · Arrecifes y Pecios',
   },

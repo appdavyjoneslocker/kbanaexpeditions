@@ -275,6 +275,7 @@ export function RegistrationSection({
       id="inscripcion"
       className="relative bg-[#000000] border-t border-white/[0.12] px-6 py-24 sm:px-8 sm:py-32"
     >
+      <span id="form" aria-hidden="true" className="absolute top-0 left-0" />
       <div className="max-w-[1360px] mx-auto">
         {/* Header */}
         <motion.div

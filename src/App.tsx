@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Navbar } from './components/Navbar';
 import { HeroSection } from './components/HeroSection';
 import { FeaturedExpedition } from './components/FeaturedExpedition';
@@ -15,6 +15,19 @@ export default function App() {
   const [selectedDestination, setSelectedDestination] =
     useState<Destination2027>('Mar Rojo');
   const [focusTrigger, setFocusTrigger] = useState(0);
+
+  useEffect(() => {
+    const hash = window.location.hash.toLowerCase();
+    if (hash === '#form' || hash === '#inscripcion') {
+      const timer = setTimeout(() => {
+        const el = document.getElementById('inscripcion');
+        if (el) {
+          el.scrollIntoView({ behavior: 'auto', block: 'start' });
+        }
+      }, 120);
+      return () => clearTimeout(timer);
+    }
+  }, []);
 
   const scrollToForm = (destination: Destination2027 = 'Mar Rojo') => {
     setSelectedDestination(destination);
