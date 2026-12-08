@@ -1,4 +1,4 @@
-import { useRef } from 'react';
+import { useRef, useState } from 'react';
 import { motion } from 'motion/react';
 import { MEDIA_ASSETS } from '../config/media';
 
@@ -8,8 +8,10 @@ interface HeroSectionProps {
 
 export function HeroSection({ onNavigateToForm }: HeroSectionProps) {
   const videoRef = useRef<HTMLVideoElement>(null);
+  const [isVideoReady, setIsVideoReady] = useState(false);
 
   const handleLoadedMetadata = () => {
+    if (MEDIA_ASSETS.heroVideo.isTrimmedStream) return;
     const video = videoRef.current;
     if (video && video.currentTime < MEDIA_ASSETS.heroVideo.startTime) {
       video.currentTime = MEDIA_ASSETS.heroVideo.startTime;
@@ -19,11 +21,19 @@ export function HeroSection({ onNavigateToForm }: HeroSectionProps) {
   const handleTimeUpdate = () => {
     const video = videoRef.current;
     if (!video) return;
-    if (
-      video.currentTime >= MEDIA_ASSETS.heroVideo.endTime ||
-      video.currentTime < MEDIA_ASSETS.heroVideo.startTime - 0.5
-    ) {
-      video.currentTime = MEDIA_ASSETS.heroVideo.startTime;
+
+    if (!MEDIA_ASSETS.heroVideo.isTrimmedStream) {
+      if (
+        video.currentTime >= MEDIA_ASSETS.heroVideo.endTime ||
+        video.currentTime < MEDIA_ASSETS.heroVideo.startTime - 0.5
+      ) {
+        video.currentTime = MEDIA_ASSETS.heroVideo.startTime;
+      }
+      if (!isVideoReady && video.currentTime >= MEDIA_ASSETS.heroVideo.startTime) {
+        setIsVideoReady(true);
+      }
+    } else if (!isVideoReady && video.currentTime > 0.05) {
+      setIsVideoReady(true);
     }
   };
 
@@ -32,10 +42,21 @@ export function HeroSection({ onNavigateToForm }: HeroSectionProps) {
       id="hero"
       className="relative flex flex-col justify-end min-h-[100svh] w-full pb-12 px-6 sm:pb-16 sm:px-8 pt-28 overflow-hidden bg-[#000000]"
     >
+      {/* Instant Hero poster frame (prevents black screen while video buffers/seeks) */}
+      <img
+        src={MEDIA_ASSETS.heroVideo.poster}
+        alt=""
+        aria-hidden="true"
+        fetchPriority="high"
+        decoding="async"
+        className="absolute inset-0 w-full h-full object-cover object-center"
+      />
+
       {/* Full-bleed background video */}
       <video
         ref={videoRef}
         src={MEDIA_ASSETS.heroVideo.src}
+        poster={MEDIA_ASSETS.heroVideo.poster}
         autoPlay
         loop
         muted
@@ -43,8 +64,19 @@ export function HeroSection({ onNavigateToForm }: HeroSectionProps) {
         preload="auto"
         onLoadedMetadata={handleLoadedMetadata}
         onTimeUpdate={handleTimeUpdate}
+        onPlaying={() => {
+          if (
+            MEDIA_ASSETS.heroVideo.isTrimmedStream ||
+            (videoRef.current &&
+              videoRef.current.currentTime >= MEDIA_ASSETS.heroVideo.startTime - 0.1)
+          ) {
+            setIsVideoReady(true);
+          }
+        }}
         aria-label="Vídeo submarino de la expedición Ex-01 en el Mar Rojo"
-        className="absolute inset-0 w-full h-full object-cover object-center"
+        className={`absolute inset-0 w-full h-full object-cover object-center transition-opacity duration-500 ${
+          isVideoReady ? 'opacity-100' : 'opacity-0'
+        }`}
       />
 
       {/* Editorial contrast gradient */}
