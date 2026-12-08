@@ -1,0 +1,624 @@
+import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
+import { Loader2, X } from 'lucide-react';
+
+export type ContactChannel = 'WhatsApp' | 'Mail' | 'Instagram';
+export type Destination2027 = 'Mar Rojo' | 'Raja Ampat' | 'Puedo ir a los dos';
+
+interface RegistrationSectionProps {
+  selectedDestination?: Destination2027;
+  focusTrigger?: number;
+}
+
+interface FormValues {
+  fullName: string;
+  channel: ContactChannel;
+  contact: string;
+  destination: Destination2027;
+}
+
+interface FormErrors {
+  fullName?: string;
+  contact?: string;
+}
+
+const CONTACT_CHANNELS: ContactChannel[] = ['WhatsApp', 'Mail', 'Instagram'];
+const DESTINATIONS_2027: Destination2027[] = [
+  'Mar Rojo',
+  'Raja Ampat',
+  'Puedo ir a los dos',
+];
+
+const STORAGE_KEY = 'kbana_registration_v1';
+const RECIPIENT_EMAIL = 'kbanaexpeditionsweb@gmail.com';
+const FORMSUBMIT_ENDPOINT = `https://formsubmit.co/ajax/${RECIPIENT_EMAIL}`;
+
+export function RegistrationSection({
+  selectedDestination = 'Mar Rojo',
+  focusTrigger = 0,
+}: RegistrationSectionProps) {
+  const [values, setValues] = useState<FormValues>({
+    fullName: '',
+    channel: 'WhatsApp',
+    contact: '',
+    destination: selectedDestination,
+  });
+  const [errors, setErrors] = useState<FormErrors>({});
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const nameInputRef = useRef<HTMLInputElement>(null);
+  const contactInputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    setValues((prev) => ({
+      ...prev,
+      destination: selectedDestination,
+    }));
+  }, [selectedDestination]);
+
+  useEffect(() => {
+    if (focusTrigger > 0 && !isModalOpen) {
+      const timer = setTimeout(() => {
+        nameInputRef.current?.focus({ preventScroll: true });
+      }, 450);
+      return () => clearTimeout(timer);
+    }
+  }, [focusTrigger, isModalOpen]);
+
+  useEffect(() => {
+    try {
+      const saved = window.localStorage.getItem(STORAGE_KEY);
+      if (saved) {
+        const parsed = JSON.parse(saved) as FormValues;
+        if (parsed.fullName || parsed.contact) {
+          setValues((prev) => ({
+            ...prev,
+            ...parsed,
+          }));
+        }
+      }
+    } catch {
+      // Ignore storage read errors
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!isModalOpen) return;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        handleCloseAndReset();
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [isModalOpen]);
+
+  const contactPlaceholder = {
+    WhatsApp: 'Ej. +54 9 11 2345 6789 / +34 600 000 000',
+    Mail: 'Ej. nombre@correo.com',
+    Instagram: 'Ej. @tu_usuario',
+  }[values.channel];
+
+  const contactAutoComplete = {
+    WhatsApp: 'tel',
+    Mail: 'email',
+    Instagram: 'username',
+  }[values.channel];
+
+  const validate = (): FormErrors => {
+    const nextErrors: FormErrors = {};
+    const trimmedName = values.fullName.trim();
+    const trimmedContact = values.contact.trim();
+
+    if (trimmedName.length < 2) {
+      nextErrors.fullName = 'Ingresá tu nombre completo.';
+    }
+
+    if (!trimmedContact) {
+      nextErrors.contact = 'Ingresá un contacto válido para poder escribirte.';
+    } else if (values.channel === 'Mail') {
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      if (!emailRegex.test(trimmedContact)) {
+        nextErrors.contact = 'Revisá el formato del correo electrónico.';
+      }
+    } else if (values.channel === 'WhatsApp') {
+      const digitsOnly = trimmedContact.replace(/[^\d]/g, '');
+      if (digitsOnly.length < 8) {
+        nextErrors.contact =
+          'Incluí el código de país y un número de teléfono válido.';
+      }
+    } else if (values.channel === 'Instagram') {
+      if (trimmedContact.length < 2) {
+        nextErrors.contact = 'Indicá tu usuario de Instagram.';
+      }
+    }
+
+    return nextErrors;
+  };
+
+  const handleSubmit = async (e: FormEvent) => {
+    e.preventDefault();
+    if (isSubmitting) return;
+
+    const validationErrors = validate();
+    if (Object.keys(validationErrors).length > 0) {
+      setErrors(validationErrors);
+      if (validationErrors.fullName) {
+        nameInputRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        nameInputRef.current?.focus({ preventScroll: true });
+      } else if (validationErrors.contact) {
+        contactInputRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        contactInputRef.current?.focus({ preventScroll: true });
+      }
+      return;
+    }
+
+    const cleanSubmission: FormValues = {
+      ...values,
+      fullName: values.fullName.trim(),
+      contact: values.contact.trim(),
+    };
+
+    setErrors({});
+    setSubmitError(null);
+    setIsSubmitting(true);
+
+    try {
+      const formData = new FormData();
+      formData.append('Nombre completo', cleanSubmission.fullName);
+      formData.append('Canal de contacto preferido', cleanSubmission.channel);
+      formData.append('Contacto', cleanSubmission.contact);
+      formData.append('Destino 2027', cleanSubmission.destination);
+      formData.append(
+        '_subject',
+        `Nueva preinscripción KBANA — ${cleanSubmission.destination} (${cleanSubmission.fullName})`
+      );
+      formData.append('_template', 'table');
+      formData.append('_captcha', 'false');
+      formData.append('_url', window.location.href);
+
+      if (cleanSubmission.channel === 'Mail') {
+        formData.append('_replyto', cleanSubmission.contact);
+      }
+
+      const response = await fetch(FORMSUBMIT_ENDPOINT, {
+        method: 'POST',
+        headers: {
+          Accept: 'application/json',
+        },
+        referrerPolicy: 'no-referrer-when-downgrade',
+        body: formData,
+      });
+
+      const data = (await response.json().catch(() => null)) as {
+        success?: boolean | string;
+        message?: string;
+      } | null;
+
+      const isActivationPending =
+        typeof data?.message === 'string' &&
+        data.message.toLowerCase().includes('activation');
+
+      const isAccepted =
+        response.ok &&
+        (data?.success === true ||
+          data?.success === 'true' ||
+          isActivationPending);
+
+      if (!isAccepted) {
+        throw new Error(
+          data?.message || 'No se pudo completar el envío del formulario.'
+        );
+      }
+
+      try {
+        window.localStorage.setItem(STORAGE_KEY, JSON.stringify(cleanSubmission));
+      } catch {
+        // Ignore storage write errors
+      }
+
+      setIsModalOpen(true);
+    } catch {
+      setSubmitError(
+        'No pudimos enviar tus datos en este momento. Revisá tu conexión e intentá nuevamente.'
+      );
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  const completedSteps =
+    (values.fullName.trim().length >= 2 ? 1 : 0) +
+    1 + // channel always selected
+    (values.contact.trim().length >= 2 ? 1 : 0) +
+    1; // destination always selected
+
+  const validateSingleField = (field: 'fullName' | 'contact') => {
+    const allErrors = validate();
+    setErrors((prev) => ({
+      ...prev,
+      [field]: allErrors[field],
+    }));
+  };
+
+  const handleReset = () => {
+    setValues({
+      fullName: '',
+      channel: 'WhatsApp',
+      contact: '',
+      destination: 'Mar Rojo',
+    });
+    setErrors({});
+    setSubmitError(null);
+    try {
+      window.localStorage.removeItem(STORAGE_KEY);
+    } catch {
+      // Ignore storage clear errors
+    }
+  };
+
+  const handleCloseAndReset = () => {
+    setIsModalOpen(false);
+    handleReset();
+  };
+
+  return (
+    <section
+      id="inscripcion"
+      className="relative bg-[#000000] border-t border-white/[0.12] px-6 py-24 sm:px-8 sm:py-32"
+    >
+      <div className="max-w-[1360px] mx-auto">
+        {/* Header */}
+        <motion.div
+          initial={{ opacity: 0, y: 16 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.15 }}
+          transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
+          className="relative pb-12 border-b border-white/[0.12]"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-3 font-mono uppercase tracking-widest text-[11px] sm:text-xs text-[#A3A39E] mb-6">
+            <span>PREINSCRIPCIÓN · LISTA PRIORITARIA 2027</span>
+            <span className="tabular-nums">
+              {isModalOpen
+                ? 'COMPLETADO · 4 / 4'
+                : `PROGRESO · ${completedSteps} / 4 · * OBLIGATORIO`}
+            </span>
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-end">
+            <div className="lg:col-span-7 min-w-0">
+              <h2 className="kbana-type tracking-[-0.01em] text-[#F4F4F0] text-[clamp(1.85rem,4vw,3.35rem)] leading-[1.06] [text-wrap:balance]">
+                En la valija van las aletas
+              </h2>
+            </div>
+            <div className="lg:col-span-5 min-w-0">
+              <p className="text-base sm:text-lg text-[#F4F4F0]/85 leading-relaxed">
+                ¿Mar Rojo o Raja Ampat? Dejanos tu contacto y te contamos cuándo y dónde nos vamos a bucear.
+              </p>
+            </div>
+          </div>
+
+          <div
+            aria-hidden="true"
+            className="absolute bottom-[-1px] left-0 h-[1px] bg-[#F4F4F0] transition-all duration-300 ease-out"
+            style={{
+              width: `${((isModalOpen ? 4 : completedSteps) / 4) * 100}%`,
+            }}
+          />
+        </motion.div>
+
+        {/* 2-Column Editorial Form Layout */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 pt-12">
+          {/* Left Column: Logbook Context */}
+          <div className="lg:col-span-4 min-w-0 space-y-8">
+            <div className="border-b border-white/[0.12] pb-8 space-y-3">
+              <p className="font-mono uppercase tracking-widest text-xs text-[#F4F4F0]">
+                01 · SIN COMPROMISO
+              </p>
+              <p className="text-sm text-[#A3A39E] leading-relaxed">
+                Anotarte no implica pago inmediato. Nos sirve para organizar el grupo según tu nivel y escribirte antes de abrir plazas públicas.
+              </p>
+            </div>
+
+            <div className="border-b border-white/[0.12] pb-8 space-y-3">
+              <p className="font-mono uppercase tracking-widest text-xs text-[#F4F4F0]">
+                02 · PRIMERA MITAD DEL 2027
+              </p>
+              <p className="text-sm text-[#A3A39E] leading-relaxed">
+                Elegí si priorizás Mar Rojo, Raja Ampat o si estás listo para sumarte a las dos expediciones.
+              </p>
+            </div>
+
+            <div className="space-y-3">
+              <p className="font-mono uppercase tracking-widest text-xs text-[#F4F4F0]">
+                03 · CONTACTO DIRECTO
+              </p>
+              <p className="text-sm text-[#A3A39E] leading-relaxed">
+                Te contactamos directamente por WhatsApp, Mail o Instagram con fechas, barco y dossier completo.
+              </p>
+            </div>
+          </div>
+
+          {/* Right Column: Editorial Form */}
+          <div className="lg:col-span-8 min-w-0">
+            <form
+              onSubmit={handleSubmit}
+              noValidate
+              className="divide-y divide-white/[0.12] border-t border-b border-white/[0.12]"
+            >
+              {/* Field 1: Nombre completo */}
+              <div className="py-6 sm:py-8">
+                <label
+                  htmlFor="kbana-full-name"
+                  className="block font-mono uppercase tracking-widest text-xs text-[#F4F4F0] mb-3 sm:mb-4"
+                >
+                  01 · Nombre completo *
+                </label>
+                <input
+                  ref={nameInputRef}
+                  id="kbana-full-name"
+                  name="fullName"
+                  type="text"
+                  autoComplete="name"
+                  required
+                  value={values.fullName}
+                  onChange={(e) => {
+                    setValues((prev) => ({ ...prev, fullName: e.target.value }));
+                    if (errors.fullName) {
+                      setErrors((prev) => ({ ...prev, fullName: undefined }));
+                    }
+                  }}
+                  onBlur={() => validateSingleField('fullName')}
+                  placeholder="Tu respuesta"
+                  className={`w-full bg-[#000000] border text-[#F4F4F0] placeholder:text-[#A3A39E]/55 caret-[#F4F4F0] text-base sm:text-lg px-4 py-3.5 outline-none transition-colors rounded-none ${
+                    errors.fullName
+                      ? 'border-[#FCA5A5]/70 focus:border-[#FCA5A5]'
+                      : 'border-white/[0.22] focus:border-[#F4F4F0]'
+                  }`}
+                />
+                {errors.fullName && (
+                  <p className="mt-2.5 font-mono text-xs text-[#FCA5A5]">
+                    {errors.fullName}
+                  </p>
+                )}
+              </div>
+
+              {/* Field 2: ¿Dónde preferís que te contactemos? */}
+              <div className="py-6 sm:py-8">
+                <span className="block font-mono uppercase tracking-widest text-xs text-[#F4F4F0] mb-4">
+                  02 · ¿Dónde preferís que te contactemos? *
+                </span>
+                <div
+                  role="radiogroup"
+                  aria-label="¿Dónde preferís que te contactemos?"
+                  className="grid grid-cols-1 sm:grid-cols-3 gap-3"
+                >
+                  {CONTACT_CHANNELS.map((channel) => {
+                    const active = values.channel === channel;
+                    return (
+                      <button
+                        key={channel}
+                        type="button"
+                        role="radio"
+                        aria-checked={active}
+                        onClick={() => {
+                          setValues((prev) => ({ ...prev, channel }));
+                          if (errors.contact) {
+                            setErrors((prev) => ({ ...prev, contact: undefined }));
+                          }
+                        }}
+                        className={`py-3.5 px-4 text-left font-mono uppercase tracking-widest text-xs transition-colors cursor-pointer border flex items-center justify-between min-w-0 ${
+                          active
+                            ? 'bg-white text-[#000000] border-white font-medium'
+                            : 'bg-transparent text-[#F4F4F0] border-white/[0.2] hover:border-white/[0.5]'
+                        }`}
+                      >
+                        <span>{channel}</span>
+                        <span aria-hidden="true">{active ? '●' : '○'}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Field 3: Déjanos tu contacto */}
+              <div className="py-6 sm:py-8">
+                <label
+                  htmlFor="kbana-contact"
+                  className="block font-mono uppercase tracking-widest text-xs text-[#F4F4F0] mb-3 sm:mb-4 leading-relaxed"
+                >
+                  03 · Déjanos tu contacto. Recordá incluir el código de país si es por WhatsApp *
+                </label>
+                <input
+                  ref={contactInputRef}
+                  id="kbana-contact"
+                  name={
+                    values.channel === 'Mail'
+                      ? 'kbana_contact_email'
+                      : values.channel === 'Instagram'
+                        ? 'kbana_contact_instagram'
+                        : 'kbana_contact_whatsapp'
+                  }
+                  type={values.channel === 'Mail' ? 'email' : 'text'}
+                  inputMode={
+                    values.channel === 'WhatsApp'
+                      ? 'tel'
+                      : values.channel === 'Mail'
+                        ? 'email'
+                        : 'text'
+                  }
+                  autoComplete={contactAutoComplete}
+                  required
+                  value={values.contact}
+                  onChange={(e) => {
+                    setValues((prev) => ({ ...prev, contact: e.target.value }));
+                    if (errors.contact) {
+                      setErrors((prev) => ({ ...prev, contact: undefined }));
+                    }
+                  }}
+                  onBlur={() => validateSingleField('contact')}
+                  placeholder={contactPlaceholder}
+                  className={`w-full bg-[#000000] border text-[#F4F4F0] placeholder:text-[#A3A39E]/55 caret-[#F4F4F0] text-base sm:text-lg px-4 py-3.5 outline-none transition-colors rounded-none ${
+                    errors.contact
+                      ? 'border-[#FCA5A5]/70 focus:border-[#FCA5A5]'
+                      : 'border-white/[0.22] focus:border-[#F4F4F0]'
+                  }`}
+                />
+                {errors.contact && (
+                  <p className="mt-2.5 font-mono text-xs text-[#FCA5A5]">
+                    {errors.contact}
+                  </p>
+                )}
+              </div>
+
+              {/* Field 4: Destino 2027 */}
+              <div className="py-6 sm:py-8">
+                <span className="block font-mono uppercase tracking-widest text-xs text-[#F4F4F0] mb-4 leading-relaxed">
+                  04 · ¿Qué destino te interesa más para viajar en la primera mitad del 2027? *
+                </span>
+                <div
+                  role="radiogroup"
+                  aria-label="¿Qué destino te interesa más para viajar en la primera mitad del 2027?"
+                  className="grid grid-cols-1 sm:grid-cols-3 gap-3"
+                >
+                  {DESTINATIONS_2027.map((dest) => {
+                    const active = values.destination === dest;
+                    return (
+                      <button
+                        key={dest}
+                        type="button"
+                        role="radio"
+                        aria-checked={active}
+                        onClick={() =>
+                          setValues((prev) => ({ ...prev, destination: dest }))
+                        }
+                        className={`py-3.5 px-4 text-left font-mono uppercase tracking-widest text-xs transition-colors cursor-pointer border flex items-center justify-between gap-2 min-w-0 ${
+                          active
+                            ? 'bg-white text-[#000000] border-white font-medium'
+                            : 'bg-transparent text-[#F4F4F0] border-white/[0.2] hover:border-white/[0.5]'
+                        }`}
+                      >
+                        <span>{dest}</span>
+                        <span aria-hidden="true">{active ? '●' : '○'}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Closing Message & Actions */}
+              <div className="py-7 sm:py-8 space-y-4">
+                {submitError && (
+                  <p role="alert" className="font-mono text-xs text-[#FCA5A5]">
+                    {submitError}
+                  </p>
+                )}
+
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-6">
+                  <p className="text-sm text-[#A3A39E] max-w-sm leading-relaxed">
+                    ¡Gracias por anotarte! Nos vemos en el azul, pero antes te escribimos.
+                  </p>
+
+                  <div className="flex flex-col-reverse sm:flex-row sm:items-center gap-4 sm:gap-5 shrink-0">
+                    <button
+                      type="button"
+                      onClick={handleReset}
+                      disabled={isSubmitting}
+                      className="font-mono uppercase tracking-widest text-xs text-[#A3A39E] hover:text-[#F4F4F0] disabled:opacity-40 transition-colors cursor-pointer py-2 text-center"
+                    >
+                      Borrar formulario
+                    </button>
+
+                    <button
+                      type="submit"
+                      disabled={isSubmitting}
+                      className="group w-full sm:w-auto inline-flex items-center justify-center gap-3 bg-white hover:bg-[#F4F4F0] disabled:opacity-75 text-[#000000] font-mono uppercase tracking-widest text-xs sm:text-sm font-medium px-8 py-4 transition-colors duration-150 cursor-pointer disabled:cursor-wait"
+                    >
+                      {isSubmitting ? (
+                        <>
+                          <Loader2 className="w-4 h-4 animate-spin" />
+                          <span>Enviando...</span>
+                        </>
+                      ) : (
+                        <>
+                          <span>Enviar</span>
+                          <span
+                            aria-hidden="true"
+                            className="transition-transform duration-150 group-hover:translate-x-1"
+                          >
+                            →
+                          </span>
+                        </>
+                      )}
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+
+      {/* Confirmation Modal */}
+      <AnimatePresence>
+        {isModalOpen && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.2 }}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="kbana-modal-title"
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-md"
+            onClick={(e) => {
+              if (e.target === e.currentTarget) {
+                handleCloseAndReset();
+              }
+            }}
+          >
+            <motion.div
+              initial={{ opacity: 0, y: 16, scale: 0.98 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: 10, scale: 0.98 }}
+              transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
+              className="relative w-full max-w-lg mx-6 p-8 bg-[#0A0D12] border border-white/15"
+            >
+              <button
+                type="button"
+                onClick={handleCloseAndReset}
+                aria-label="Cerrar confirmación y reiniciar formulario"
+                className="absolute top-6 right-6 w-9 h-9 flex items-center justify-center text-[#A3A39E] hover:text-white transition-colors cursor-pointer"
+              >
+                <X className="w-5 h-5" />
+              </button>
+
+              <p className="font-mono uppercase tracking-widest text-xs text-[#A3A39E] pr-10 mb-5">
+                SOLICITUD RECIBIDA // KBANA
+              </p>
+
+              <h3
+                id="kbana-modal-title"
+                className="kbana-type text-2xl sm:text-3xl tracking-[-0.01em] text-white leading-[1.1] mb-4"
+              >
+                ¡Listo! Ya estás en el radar.
+              </h3>
+
+              <p className="text-sm sm:text-base text-[#F4F4F0]/80 leading-relaxed">
+                Recibimos tus datos. Te escribiremos con toda la info de las expediciones y los próximos pasos.
+              </p>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </section>
+  );
+}
