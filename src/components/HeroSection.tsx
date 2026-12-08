@@ -41,7 +41,7 @@ export function HeroSection({ onNavigateToForm }: HeroSectionProps) {
   return (
     <section
       id="hero"
-      className="relative flex flex-col justify-end min-h-[100svh] w-full pb-8 px-6 sm:pb-16 sm:px-8 pt-20 overflow-hidden bg-[#000000]"
+      className="relative flex flex-col justify-between min-h-[100svh] w-full pt-22 pb-20 px-6 sm:pt-28 sm:pb-16 sm:px-8 overflow-hidden bg-[#000000]"
     >
       <img
         src={MEDIA_ASSETS.heroVideo.poster}
@@ -80,24 +80,27 @@ export function HeroSection({ onNavigateToForm }: HeroSectionProps) {
 
       <div
         aria-hidden="true"
-        className="absolute inset-0 bg-gradient-to-b from-[#000000]/40 via-[#000000]/25 to-[#000000]/95"
+        className="absolute inset-0 bg-gradient-to-b from-[#000000]/65 via-[#000000]/20 to-[#000000]/95"
       />
       <div
         aria-hidden="true"
         className="absolute inset-0 bg-gradient-to-r from-[#000000]/75 via-[#000000]/25 to-transparent"
       />
 
+      {/* Top phonetic signature cue directly under navbar */}
       <div className="relative z-10 w-full max-w-[1360px] mx-auto">
+        <p className="kbana-script text-xl sm:text-2xl text-[#F4F4F0]/95 -rotate-1 inline-block">
+          Se escribe KBANA · se pronuncia Cabana
+        </p>
+      </div>
+
+      <div className="relative z-10 w-full max-w-[1360px] mx-auto mt-10">
         <motion.div
           initial={{ opacity: 0, y: 18 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
           className="max-w-4xl min-w-0"
         >
-          <p className="kbana-script text-xl sm:text-2xl text-[#F4F4F0]/90 -rotate-1 mb-3">
-            Se escribe KBANA · se pronuncia Cabana
-          </p>
-
           <h1 className="kbana-type text-[#F4F4F0] text-[clamp(1.9rem,7.2vw,2.6rem)] sm:text-[clamp(2.75rem,5.2vw,4.35rem)] leading-[1.06] [text-wrap:balance] mb-5">
             {BRAND_COPY.heroHeadline}
           </h1>
