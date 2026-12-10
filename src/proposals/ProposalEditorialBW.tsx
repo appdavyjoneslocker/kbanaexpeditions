@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { Menu, Pause, Play, Plus, Minus, Volume2, VolumeX, X } from 'lucide-react';
 import { KbanaLogo } from '../components/KbanaLogo';
+import { ThemeToggle } from '../components/ThemeToggle';
 import { EditorialBanner } from '../components/EditorialBanner';
 import {
   RegistrationSection,
@@ -21,6 +22,7 @@ interface ProposalEditorialBWProps {
   selectedDestination: Destination2027;
   focusTrigger: number;
   onNavigateToForm: (destination?: Destination2027) => void;
+  onToggleTheme: () => void;
 }
 
 const NAV_LINKS = [
@@ -34,6 +36,7 @@ export function ProposalEditorialBW({
   selectedDestination,
   focusTrigger,
   onNavigateToForm,
+  onToggleTheme,
 }: ProposalEditorialBWProps) {
   const heroVideoRef = useRef<HTMLVideoElement>(null);
   const [heroReady, setHeroReady] = useState(false);
@@ -179,7 +182,11 @@ export function ProposalEditorialBW({
             })}
           </nav>
 
-          <div className="flex items-center gap-3 shrink-0">
+          <div className="flex items-center gap-2.5 shrink-0">
+            <div className="hidden md:inline-flex">
+              <ThemeToggle theme="light" onToggle={onToggleTheme} variant="icon" />
+            </div>
+
             <button
               type="button"
               onClick={() => onNavigateToForm('Mar Rojo')}
@@ -248,6 +255,14 @@ export function ProposalEditorialBW({
                   <span>{INSTAGRAM_HANDLE}</span>
                   <span aria-hidden="true">↗</span>
                 </a>
+                <ThemeToggle
+                  theme="light"
+                  onToggle={() => {
+                    setMobileOpen(false);
+                    onToggleTheme();
+                  }}
+                  variant="menu-row"
+                />
               </nav>
             </motion.div>
           )}
@@ -874,7 +889,7 @@ export function ProposalEditorialBW({
       </main>
 
       {/* Footer Negro de Alto Contraste */}
-      <footer className="bg-[#000000] text-[#F4F4F0] px-6 pt-10 pb-20 sm:px-8 sm:py-16">
+      <footer className="bg-[#000000] text-[#F4F4F0] px-6 py-10 sm:px-8 sm:py-16">
         <div className="max-w-[1360px] mx-auto">
           <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-8 pb-10 border-b border-white/[0.12]">
             <div className="space-y-3">

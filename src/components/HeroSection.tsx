@@ -41,7 +41,7 @@ export function HeroSection({ onNavigateToForm }: HeroSectionProps) {
   return (
     <section
       id="hero"
-      className="relative flex flex-col justify-between min-h-[100svh] w-full pt-22 pb-20 px-6 sm:pt-28 sm:pb-16 sm:px-8 overflow-hidden bg-[#000000]"
+      className="relative flex flex-col justify-between min-h-[100svh] w-full pt-22 pb-10 px-6 sm:pt-28 sm:pb-16 sm:px-8 overflow-hidden bg-[#000000]"
     >
       <img
         src={MEDIA_ASSETS.heroVideo.poster}

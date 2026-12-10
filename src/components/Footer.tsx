@@ -8,7 +8,7 @@ interface FooterProps {
 
 export function Footer({ onNavigateToForm }: FooterProps) {
   return (
-    <footer className="bg-[#000000] border-t border-white/[0.12] px-6 pt-10 pb-20 sm:px-8 sm:py-16">
+    <footer className="bg-[#000000] border-t border-white/[0.12] px-6 py-10 sm:px-8 sm:py-16">
       <div className="max-w-[1360px] mx-auto">
         <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-6 sm:gap-8 pb-8 sm:pb-12 border-b border-white/[0.12]">
           <div className="space-y-4">

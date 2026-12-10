@@ -245,6 +245,9 @@ export function RegistrationSection({
     (values.contact.trim().length >= 2 ? 1 : 0) +
     1;
 
+  const hasUserInput =
+    values.fullName.trim().length > 0 || values.contact.trim().length > 0;
+
   const validateSingleField = (field: 'fullName' | 'contact') => {
     const allErrors = validate();
     setErrors((prev) => ({
@@ -350,11 +353,11 @@ export function RegistrationSection({
           />
         </motion.div>
 
-        {/* 2-Column Editorial Form Layout */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-16 pt-7 sm:pt-12">
-          {/* Left Column: Logbook Context */}
-          <div className="lg:col-span-4 min-w-0 space-y-5 sm:space-y-8">
-            <div className={`border-b pb-5 sm:pb-8 space-y-2 sm:space-y-3 ${borderClass}`}>
+        {/* 2-Column Editorial Form Layout (Form first on mobile, sidebar below) */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-16 pt-6 sm:pt-12">
+          {/* Logbook Context: Left on Desktop, Below Form on Mobile */}
+          <div className="lg:col-span-4 min-w-0 order-2 lg:order-1 space-y-4 sm:space-y-8 pt-2 lg:pt-0">
+            <div className={`border-b pb-4 sm:pb-8 space-y-1.5 sm:space-y-3 ${borderClass}`}>
               <p
                 className={`font-mono uppercase tracking-[0.15em] text-xs ${primaryText}`}
               >
@@ -365,7 +368,7 @@ export function RegistrationSection({
               </p>
             </div>
 
-            <div className={`border-b pb-5 sm:pb-8 space-y-2 sm:space-y-3 ${borderClass}`}>
+            <div className={`border-b pb-4 sm:pb-8 space-y-1.5 sm:space-y-3 ${borderClass}`}>
               <p
                 className={`font-mono uppercase tracking-[0.15em] text-xs ${primaryText}`}
               >
@@ -376,7 +379,7 @@ export function RegistrationSection({
               </p>
             </div>
 
-            <div className="space-y-3">
+            <div className="space-y-1.5 sm:space-y-3">
               <p
                 className={`font-mono uppercase tracking-[0.15em] text-xs ${primaryText}`}
               >
@@ -388,18 +391,18 @@ export function RegistrationSection({
             </div>
           </div>
 
-          {/* Right Column: Editorial Form */}
-          <div className="lg:col-span-8 min-w-0">
+          {/* Editorial Form: First on Mobile, Right on Desktop */}
+          <div className="lg:col-span-8 min-w-0 order-1 lg:order-2">
             <form
               onSubmit={handleSubmit}
               noValidate
               className={`border-t border-b divide-y ${borderClass} ${divideClass}`}
             >
               {/* Field 1: Nombre completo */}
-              <div className="py-6 sm:py-8">
+              <div className="py-4 sm:py-7">
                 <label
                   htmlFor="kbana-full-name"
-                  className={`block font-mono uppercase tracking-[0.15em] text-xs mb-3 sm:mb-4 ${primaryText}`}
+                  className={`block font-mono uppercase tracking-[0.15em] text-xs mb-2.5 sm:mb-3.5 ${primaryText}`}
                 >
                   01 · Nombre completo *
                 </label>
@@ -419,28 +422,28 @@ export function RegistrationSection({
                   }}
                   onBlur={() => validateSingleField('fullName')}
                   placeholder="Tu respuesta"
-                  className={`w-full border text-base sm:text-lg px-4 py-3.5 outline-none transition-colors rounded-none ${inputBase} ${
+                  className={`w-full border text-base sm:text-lg px-3.5 sm:px-4 py-3 sm:py-3.5 outline-none transition-colors rounded-none ${inputBase} ${
                     errors.fullName ? inputBorderError : inputBorderNormal
                   }`}
                 />
                 {errors.fullName && (
-                  <p className={`mt-2.5 font-mono text-xs ${errorText}`}>
+                  <p className={`mt-2 font-mono text-xs ${errorText}`}>
                     {errors.fullName}
                   </p>
                 )}
               </div>
 
               {/* Field 2: ¿Dónde preferís que te contactemos? */}
-              <div className="py-6 sm:py-8">
+              <div className="py-4 sm:py-7">
                 <span
-                  className={`block font-mono uppercase tracking-[0.15em] text-xs mb-4 ${primaryText}`}
+                  className={`block font-mono uppercase tracking-[0.15em] text-xs mb-3 sm:mb-4 ${primaryText}`}
                 >
                   02 · ¿Dónde preferís que te contactemos? *
                 </span>
                 <div
                   role="radiogroup"
                   aria-label="¿Dónde preferís que te contactemos?"
-                  className="grid grid-cols-1 sm:grid-cols-3 gap-3"
+                  className="grid grid-cols-3 gap-2 sm:gap-3"
                 >
                   {CONTACT_CHANNELS.map((channel) => {
                     const active = values.channel === channel;
@@ -456,7 +459,7 @@ export function RegistrationSection({
                             setErrors((prev) => ({ ...prev, contact: undefined }));
                           }
                         }}
-                        className={`py-3.5 px-4 text-left font-mono uppercase tracking-[0.14em] text-xs transition-colors cursor-pointer border flex items-center justify-between min-w-0 ${
+                        className={`py-3 sm:py-3.5 px-2 sm:px-4 text-center sm:text-left font-mono uppercase tracking-[0.08em] sm:tracking-[0.14em] text-[11px] sm:text-xs transition-colors cursor-pointer border flex items-center justify-center sm:justify-between min-w-0 ${
                           active
                             ? isLight
                               ? 'bg-[#0A0A0A] text-[#FFFFFF] border-[#0A0A0A] font-medium'
@@ -466,8 +469,10 @@ export function RegistrationSection({
                               : 'bg-transparent text-[#F4F4F0] border-white/[0.2] hover:border-white/[0.5]'
                         }`}
                       >
-                        <span>{channel}</span>
-                        <span aria-hidden="true">{active ? '●' : '○'}</span>
+                        <span className="truncate">{channel}</span>
+                        <span aria-hidden="true" className="hidden sm:inline">
+                          {active ? '●' : '○'}
+                        </span>
                       </button>
                     );
                   })}
@@ -475,10 +480,10 @@ export function RegistrationSection({
               </div>
 
               {/* Field 3: Déjanos tu contacto */}
-              <div className="py-6 sm:py-8">
+              <div className="py-4 sm:py-7">
                 <label
                   htmlFor="kbana-contact"
-                  className={`block font-mono uppercase tracking-[0.15em] text-xs mb-3 sm:mb-4 leading-relaxed ${primaryText}`}
+                  className={`block font-mono uppercase tracking-[0.15em] text-xs mb-2.5 sm:mb-3.5 leading-relaxed ${primaryText}`}
                 >
                   03 · Déjanos tu contacto. Recordá incluir el código de país si es por WhatsApp *
                 </label>
@@ -511,30 +516,30 @@ export function RegistrationSection({
                   }}
                   onBlur={() => validateSingleField('contact')}
                   placeholder={contactPlaceholder}
-                  className={`w-full border text-base sm:text-lg px-4 py-3.5 outline-none transition-colors rounded-none ${inputBase} ${
+                  className={`w-full border text-base sm:text-lg px-3.5 sm:px-4 py-3 sm:py-3.5 outline-none transition-colors rounded-none ${inputBase} ${
                     errors.contact ? inputBorderError : inputBorderNormal
                   }`}
                 />
                 {errors.contact && (
-                  <p className={`mt-2.5 font-mono text-xs ${errorText}`}>
+                  <p className={`mt-2 font-mono text-xs ${errorText}`}>
                     {errors.contact}
                   </p>
                 )}
               </div>
 
               {/* Field 4: Destino 2027 */}
-              <div className="py-6 sm:py-8">
+              <div className="py-4 sm:py-7">
                 <span
-                  className={`block font-mono uppercase tracking-[0.15em] text-xs mb-4 leading-relaxed ${primaryText}`}
+                  className={`block font-mono uppercase tracking-[0.15em] text-xs mb-3 sm:mb-4 leading-relaxed ${primaryText}`}
                 >
                   04 · ¿Qué destino te interesa más para viajar en la primera mitad del 2027? *
                 </span>
                 <div
                   role="radiogroup"
                   aria-label="¿Qué destino te interesa más para viajar en la primera mitad del 2027?"
-                  className="grid grid-cols-1 sm:grid-cols-3 gap-3"
+                  className="grid grid-cols-2 sm:grid-cols-3 gap-2 sm:gap-3"
                 >
-                  {DESTINATIONS_2027.map((dest) => {
+                  {DESTINATIONS_2027.map((dest, idx) => {
                     const active = values.destination === dest;
                     return (
                       <button
@@ -545,7 +550,9 @@ export function RegistrationSection({
                         onClick={() =>
                           setValues((prev) => ({ ...prev, destination: dest }))
                         }
-                        className={`py-3.5 px-4 text-left font-mono uppercase tracking-[0.12em] text-xs transition-colors cursor-pointer border flex items-center justify-between gap-2 min-w-0 ${
+                        className={`py-3 sm:py-3.5 px-3 sm:px-4 text-left font-mono uppercase tracking-[0.1em] sm:tracking-[0.12em] text-[11px] sm:text-xs transition-colors cursor-pointer border flex items-center justify-between gap-2 min-w-0 ${
+                          idx === 2 ? 'col-span-2 sm:col-span-1' : ''
+                        } ${
                           active
                             ? isLight
                               ? 'bg-[#0A0A0A] text-[#FFFFFF] border-[#0A0A0A] font-medium'
@@ -564,32 +571,19 @@ export function RegistrationSection({
               </div>
 
               {/* Closing Message & Actions */}
-              <div className="py-7 sm:py-8 space-y-4">
+              <div className="py-5 sm:py-8 space-y-4">
                 {submitError && (
                   <p role="alert" className={`font-mono text-xs ${errorText}`}>
                     {submitError}
                   </p>
                 )}
 
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-6">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 sm:gap-6">
                   <p className={`text-sm max-w-sm leading-relaxed ${mutedText}`}>
                     ¡Gracias por anotarte! Nos vemos en el azul, pero antes te escribimos.
                   </p>
 
-                  <div className="flex flex-col-reverse sm:flex-row sm:items-center gap-4 sm:gap-5 shrink-0">
-                    <button
-                      type="button"
-                      onClick={handleReset}
-                      disabled={isSubmitting}
-                      className={`font-mono uppercase tracking-[0.14em] text-xs disabled:opacity-40 transition-colors cursor-pointer py-2 text-center ${
-                        isLight
-                          ? 'text-[#525252] hover:text-[#0A0A0A]'
-                          : 'text-[#A3A39E] hover:text-[#F4F4F0]'
-                      }`}
-                    >
-                      Borrar formulario
-                    </button>
-
+                  <div className="flex flex-col items-stretch sm:items-end gap-2.5 shrink-0">
                     <button
                       type="submit"
                       disabled={isSubmitting}
@@ -616,6 +610,17 @@ export function RegistrationSection({
                         </>
                       )}
                     </button>
+
+                    {hasUserInput && (
+                      <button
+                        type="button"
+                        onClick={handleReset}
+                        disabled={isSubmitting}
+                        className={`font-mono uppercase tracking-[0.14em] text-[10px] underline underline-offset-4 disabled:opacity-40 transition-opacity cursor-pointer py-1 opacity-65 hover:opacity-100 text-center sm:text-right ${mutedText}`}
+                      >
+                        Limpiar campos
+                      </button>
+                    )}
                   </div>
                 </div>
               </div>

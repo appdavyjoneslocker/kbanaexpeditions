@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { Menu, X } from 'lucide-react';
 import { KbanaLogo } from './KbanaLogo';
+import { ThemeToggle } from './ThemeToggle';
 import { INSTAGRAM_HANDLE, INSTAGRAM_URL } from '../config/media';
 
 const NAV_LINKS = [
@@ -11,7 +12,11 @@ const NAV_LINKS = [
   { href: '#faq', id: 'faq', label: 'FAQ' },
 ];
 
-export function Navbar() {
+interface NavbarProps {
+  onToggleTheme: () => void;
+}
+
+export function Navbar({ onToggleTheme }: NavbarProps) {
   const [scrolled, setScrolled] = useState(false);
   const [scrollProgress, setScrollProgress] = useState(0);
   const [activeSection, setActiveSection] = useState<string>('');
@@ -91,8 +96,12 @@ export function Navbar() {
           })}
         </nav>
 
-        {/* Zone 3: Single primary action (desktop) + mobile menu toggle */}
-        <div className="flex items-center gap-3 shrink-0">
+        {/* Zone 3: Minimalist theme toggle + primary action (desktop) + mobile menu toggle */}
+        <div className="flex items-center gap-2.5 shrink-0">
+          <div className="hidden md:inline-flex">
+            <ThemeToggle theme="dark" onToggle={onToggleTheme} variant="icon" />
+          </div>
+
           <a
             href="#inscripcion"
             className="hidden md:inline-flex items-center justify-center bg-[#FFFFFF] hover:bg-[#F4F4F0] text-[#000000] text-xs font-semibold uppercase tracking-[0.14em] px-4 py-2 transition-colors whitespace-nowrap shrink-0"
@@ -161,6 +170,14 @@ export function Navbar() {
                 <span>{INSTAGRAM_HANDLE}</span>
                 <span aria-hidden="true">↗</span>
               </a>
+              <ThemeToggle
+                theme="dark"
+                onToggle={() => {
+                  setMobileOpen(false);
+                  onToggleTheme();
+                }}
+                variant="menu-row"
+              />
             </nav>
           </motion.div>
         )}
