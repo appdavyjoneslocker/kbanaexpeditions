@@ -3,20 +3,20 @@ export const INSTAGRAM_URL = 'https://instagram.com/kbanaexpeditions';
 export const INSTAGRAM_HANDLE = '@kbanaexpeditions';
 
 /**
- * Pegá acá las URLs de tus vídeos subidos a Cloudinary (ej:
+ * Pegá acá las URLs de tus videos subidos a Cloudinary (ej:
  * 'https://res.cloudinary.com/TU_CLOUD/video/upload/v123456/hero.mp4').
- * Mientras estén vacías (''), la web usará automáticamente los vídeos locales.
+ * Mientras estén vacías (''), la web usará automáticamente los videos locales.
  * Cuando pegues una URL de Cloudinary, se aplican optimizaciones automáticas
  * (f_auto, q_auto, resolución adaptada y recorte sin audio para el Hero).
  */
 export const CLOUDINARY_URLS = {
-  // Vídeo principal (Pecios & Delfines — en Cloudinary se recorta directo a 3.6s–12.6s sin audio)
+  // Video principal (Pecios & Delfines — en Cloudinary se recorta directo a 3.6s–12.6s sin audio)
   video1_pecios_y_hero:
     'https://res.cloudinary.com/radwtyeb/video/upload/VID_20261205_181929_352.mp4',
-  // Vídeo 27/11 (Cápsula 01)
+  // Video 27/11 (Cápsula 01)
   video2_27_11:
     'https://res.cloudinary.com/radwtyeb/video/upload/VID_20261205_181906_270.mp4',
-  // Vídeo Vida a bordo (Cápsula 02)
+  // Video Vida a bordo (Cápsula 02)
   video3_a_bordo:
     'https://res.cloudinary.com/radwtyeb/video/upload/VID_20261205_182114_021.mp4',
 } as const;

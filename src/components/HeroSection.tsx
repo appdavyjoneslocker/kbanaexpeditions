@@ -94,7 +94,7 @@ export function HeroSection({ onNavigateToForm }: HeroSectionProps) {
               setIsVideoReady(true);
             }
           }}
-          aria-label="Vídeo submarino de la expedición Ex-01 en el Mar Rojo"
+          aria-label="Video submarino de la expedición Ex-01 en el Mar Rojo"
           className={`absolute inset-0 w-full h-full object-cover object-center transition-opacity duration-500 ${
             isVideoReady ? 'opacity-100' : 'opacity-0'
           }`}
@@ -144,7 +144,7 @@ export function HeroSection({ onNavigateToForm }: HeroSectionProps) {
               onClick={onNavigateToForm}
               className="group w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-[#FFFFFF] hover:bg-[#F4F4F0] text-[#000000] text-xs sm:text-sm font-semibold uppercase tracking-[0.14em] px-6 sm:px-8 py-4 transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white"
             >
-              <span>¿Te vienes a la próxima?</span>
+              <span>¿Te sumás a la próxima?</span>
               <span
                 aria-hidden="true"
                 className="leading-none transition-transform duration-150 group-hover:translate-x-0.5"

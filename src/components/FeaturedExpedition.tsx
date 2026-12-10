@@ -101,7 +101,7 @@ export function FeaturedExpedition({ onNavigateToForm }: FeaturedExpeditionProps
                   Ex-01: Mar Rojo, pecios y azul infinito
                 </h2>
                 <p className="text-base sm:text-xl text-[#F4F4F0]/85 leading-relaxed max-w-2xl">
-                  Nuestra primera gran aventura en el mar donde todo buceador quiere estar.
+                  Nuestra primera gran aventura en el mar donde todo buzo quiere estar.
                 </p>
               </div>
 
@@ -203,7 +203,7 @@ export function FeaturedExpedition({ onNavigateToForm }: FeaturedExpeditionProps
                 onClick={onNavigateToForm}
                 className="group w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-[#FFFFFF] hover:bg-[#F4F4F0] text-[#000000] text-xs sm:text-sm font-semibold uppercase tracking-[0.14em] px-6 sm:px-8 py-4 transition-colors duration-150 cursor-pointer shrink-0"
               >
-                <span>Apuntarme a la próxima</span>
+                <span>Sumarme a la próxima</span>
                 <span
                   aria-hidden="true"
                   className="leading-none transition-transform duration-150 group-hover:translate-x-0.5"

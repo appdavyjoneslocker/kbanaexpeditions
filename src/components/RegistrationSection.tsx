@@ -106,7 +106,7 @@ export function RegistrationSection({
   }, [isModalOpen]);
 
   const contactPlaceholder = {
-    WhatsApp: 'Ej. +54 9 11 2345 6789 / +34 600 000 000',
+    WhatsApp: 'Ej. +54 9 11 2345 6789',
     Mail: 'Ej. nombre@correo.com',
     Instagram: 'Ej. @tu_usuario',
   }[values.channel];
@@ -364,7 +364,7 @@ export function RegistrationSection({
                 01 · Sin compromiso
               </p>
               <p className={`text-sm leading-relaxed ${mutedText}`}>
-                Anotarte no implica pago inmediato. Nos sirve para organizar el grupo según tu nivel y escribirte antes de abrir plazas públicas.
+                Anotarte no implica pago inmediato. Nos sirve para organizar el grupo según tu nivel y escribirte antes de abrir cupos públicos.
               </p>
             </div>
 
@@ -421,7 +421,7 @@ export function RegistrationSection({
                     }
                   }}
                   onBlur={() => validateSingleField('fullName')}
-                  placeholder="Tu respuesta"
+                  placeholder="Nombre completo"
                   className={`w-full border text-base sm:text-lg px-3.5 sm:px-4 py-3 sm:py-3.5 outline-none transition-colors rounded-none ${inputBase} ${
                     errors.fullName ? inputBorderError : inputBorderNormal
                   }`}
@@ -485,7 +485,7 @@ export function RegistrationSection({
                   htmlFor="kbana-contact"
                   className={`block font-mono uppercase tracking-[0.15em] text-xs mb-2.5 sm:mb-3.5 leading-relaxed ${primaryText}`}
                 >
-                  03 · Déjanos tu contacto. Recordá incluir el código de país si es por WhatsApp *
+                  03 · Dejanos tu contacto. Recordá incluir el código de país si es por WhatsApp *
                 </label>
                 <input
                   ref={contactInputRef}
@@ -675,7 +675,7 @@ export function RegistrationSection({
               </h3>
 
               <p className="text-sm sm:text-base text-[#F4F4F0]/80 leading-relaxed">
-                Recibimos tus datos. Te escribiremos con toda la info de las expediciones y los próximos pasos.
+                Recibimos tus datos. Te vamos a escribir con toda la info de las expediciones y los próximos pasos.
               </p>
             </motion.div>
           </motion.div>

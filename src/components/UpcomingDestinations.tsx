@@ -33,7 +33,7 @@ export function UpcomingDestinations({
           </div>
 
           <p className="text-sm sm:text-base text-[#A3A39E] max-w-md leading-relaxed">
-            Las plazas de cada expedición se abren primero para quienes están apuntados en el formulario antes de publicarse en Instagram.
+            Los cupos de cada expedición se abren primero para quienes están anotados en el formulario antes de publicarse en Instagram.
           </p>
         </motion.div>
 
@@ -115,7 +115,7 @@ export function UpcomingDestinations({
               Comunidad · {INSTAGRAM_HANDLE}
             </p>
             <h3 className="kbana-type text-xl sm:text-2xl leading-[1.12] text-[#F4F4F0] [text-wrap:balance]">
-              Sigue el diario de a bordo en tiempo real.
+              Seguí el diario de a bordo en tiempo real.
             </h3>
             <p className="text-sm sm:text-base text-[#A3A39E] leading-relaxed">
               En Instagram compartimos las inmersiones de cada jornada, los momentos en cubierta, las fechas exactas antes del lanzamiento y el día a día de cada grupo.
@@ -129,7 +129,7 @@ export function UpcomingDestinations({
               rel="noopener noreferrer"
               className="group inline-flex items-center justify-center gap-2 bg-[#FFFFFF] hover:bg-[#F4F4F0] text-[#000000] text-xs sm:text-sm font-semibold uppercase tracking-[0.14em] px-5 sm:px-6 py-4 transition-colors duration-150"
             >
-              <span>Seguir a {INSTAGRAM_HANDLE}</span>
+              <span>Seguí a {INSTAGRAM_HANDLE}</span>
               <span
                 aria-hidden="true"
                 className="leading-none transition-transform duration-150 group-hover:translate-x-0.5"

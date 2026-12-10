@@ -31,6 +31,25 @@ export default function App() {
   const [focusTrigger, setFocusTrigger] = useState(0);
 
   useEffect(() => {
+    const cleanUrl = window.location.origin + window.location.pathname;
+    let canonical = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
+    if (!canonical) {
+      canonical = document.createElement('link');
+      canonical.rel = 'canonical';
+      document.head.appendChild(canonical);
+    }
+    canonical.href = cleanUrl;
+
+    let ogUrl = document.querySelector<HTMLMetaElement>('meta[property="og:url"]');
+    if (!ogUrl) {
+      ogUrl = document.createElement('meta');
+      ogUrl.setAttribute('property', 'og:url');
+      document.head.appendChild(ogUrl);
+    }
+    ogUrl.content = cleanUrl;
+  }, []);
+
+  useEffect(() => {
     const hash = window.location.hash.toLowerCase();
     if (hash === '#form' || hash === '#inscripcion') {
       const timer = setTimeout(() => {

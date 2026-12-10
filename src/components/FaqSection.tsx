@@ -27,7 +27,7 @@ export function FaqSection() {
               Antes de embarcar.
             </h2>
             <p className="text-sm sm:text-base text-[#A3A39E] leading-relaxed">
-              Resolvemos las dudas habituales sobre titulaciones, vuelos, equipo y cómo funcionan nuestras plazas en grupo.
+              Resolvemos las dudas habituales sobre certificaciones, vuelos, equipo y cómo funcionan nuestros cupos en grupo.
             </p>
           </motion.div>
 

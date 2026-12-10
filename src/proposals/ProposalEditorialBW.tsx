@@ -315,7 +315,7 @@ export function ProposalEditorialBW({
                   onClick={() => onNavigateToForm('Mar Rojo')}
                   className="group w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-[#0A0A0A] hover:bg-[#262626] text-[#FFFFFF] text-xs sm:text-sm font-semibold uppercase tracking-[0.14em] px-7 py-4 transition-colors cursor-pointer"
                 >
-                  <span>¿Te vienes a la próxima?</span>
+                  <span>¿Te sumás a la próxima?</span>
                   <span
                     aria-hidden="true"
                     className="leading-none group-hover:translate-x-0.5 transition-transform"
@@ -469,7 +469,7 @@ export function ProposalEditorialBW({
                     Ex-01: Mar Rojo, pecios y azul infinito
                   </h2>
                   <p className="text-base sm:text-xl text-[#262626] leading-relaxed max-w-2xl">
-                    Nuestra primera gran aventura en el mar donde todo buceador quiere estar.
+                    Nuestra primera gran aventura en el mar donde todo buzo quiere estar.
                   </p>
                 </div>
 
@@ -570,7 +570,7 @@ export function ProposalEditorialBW({
                   onClick={() => onNavigateToForm('Mar Rojo')}
                   className="group w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-[#0A0A0A] hover:bg-[#262626] text-[#FFFFFF] text-xs sm:text-sm font-semibold uppercase tracking-[0.14em] px-7 py-4 transition-colors duration-150 cursor-pointer shrink-0"
                 >
-                  <span>Apuntarme a la próxima</span>
+                  <span>Sumarme a la próxima</span>
                   <span
                     aria-hidden="true"
                     className="leading-none transition-transform duration-150 group-hover:translate-x-0.5"
@@ -619,7 +619,7 @@ export function ProposalEditorialBW({
             {/* Mobile Horizontal Swipe Hint & Tabs */}
             <div className="md:hidden flex items-center justify-between border-b border-white/[0.12] pb-3">
               <span className="font-mono uppercase tracking-[0.14em] text-[11px] text-[#A3A39E]">
-                Desliza cápsulas
+                Deslizá cápsulas
               </span>
               <div className="flex items-center gap-3">
                 {MEDIA_ASSETS.reels.map((reel, idx) => (
@@ -770,7 +770,7 @@ export function ProposalEditorialBW({
             </div>
 
             <p className="text-sm sm:text-base text-[#525252] max-w-md leading-relaxed">
-              Las plazas de cada expedición se abren primero para quienes están apuntados en el formulario antes de publicarse en Instagram.
+              Los cupos de cada expedición se abren primero para quienes están anotados en el formulario antes de publicarse en Instagram.
             </p>
           </div>
 
@@ -843,7 +843,7 @@ export function ProposalEditorialBW({
                 Comunidad · {INSTAGRAM_HANDLE}
               </p>
               <h3 className="kbana-type text-xl sm:text-2xl leading-[1.12] text-[#0A0A0A] [text-wrap:balance]">
-                Sigue el diario de a bordo en tiempo real.
+                Seguí el diario de a bordo en tiempo real.
               </h3>
               <p className="text-sm sm:text-base text-[#525252] leading-relaxed">
                 En Instagram compartimos las inmersiones de cada jornada, los momentos en cubierta, las fechas exactas antes del lanzamiento y el día a día de cada grupo.
@@ -857,7 +857,7 @@ export function ProposalEditorialBW({
                 rel="noopener noreferrer"
                 className="group inline-flex items-center justify-center gap-2 bg-[#0A0A0A] hover:bg-[#262626] text-[#FFFFFF] text-xs sm:text-sm font-semibold uppercase tracking-[0.14em] px-6 py-4 transition-colors duration-150"
               >
-                <span>Seguir a {INSTAGRAM_HANDLE}</span>
+                <span>Seguí a {INSTAGRAM_HANDLE}</span>
                 <span
                   aria-hidden="true"
                   className="leading-none transition-transform duration-150 group-hover:translate-x-0.5"
@@ -892,7 +892,7 @@ export function ProposalEditorialBW({
                 Antes de embarcar.
               </h2>
               <p className="text-sm sm:text-base text-[#525252] leading-relaxed">
-                Resolvemos las dudas habituales sobre titulaciones, vuelos, equipo y cómo funcionan nuestras plazas en grupo.
+                Resolvemos las dudas habituales sobre certificaciones, vuelos, equipo y cómo funcionan nuestros cupos en grupo.
               </p>
             </div>
 

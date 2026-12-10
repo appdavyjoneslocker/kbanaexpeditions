@@ -142,7 +142,7 @@ export function ExperienceSection() {
 
             {/* Swipe Hint Row Right Below Selector Pills */}
             <div className="flex items-center justify-between py-2.5 mb-2 font-mono uppercase tracking-widest text-[11px] text-[#A3A39E]">
-              <span>DESLIZA</span>
+              <span>DESLIZÁ</span>
               <span className="tabular-nums">
                 0{selectedReelIndex + 1} / 0{MEDIA_ASSETS.reels.length}
               </span>
@@ -164,7 +164,7 @@ export function ExperienceSection() {
                 }}
                 tabIndex={0}
                 aria-roledescription="carousel"
-                aria-label="Cápsulas de vídeo KBANA"
+                aria-label="Cápsulas de video KBANA"
                 className="flex overflow-x-auto snap-x snap-mandatory scroll-smooth [scrollbar-width:none] [&::-webkit-scrollbar]:hidden touch-pan-x touch-pan-y focus:outline-none"
               >
                 {MEDIA_ASSETS.reels.map((reel, idx) => {
@@ -228,7 +228,7 @@ export function ExperienceSection() {
                       <button
                         type="button"
                         onClick={togglePlay}
-                        aria-label="Reanudar vídeo"
+                        aria-label="Reanudar video"
                         className="absolute inset-0 z-10 m-auto w-14 h-14 bg-[#000000]/70 backdrop-blur-sm border border-white/30 flex items-center justify-center text-[#F4F4F0] cursor-pointer transition-transform duration-150 hover:scale-105"
                       >
                         <Play className="w-5 h-5 fill-current" />
@@ -258,7 +258,7 @@ export function ExperienceSection() {
                 <button
                   type="button"
                   onClick={togglePlay}
-                  aria-label={isPlaying ? 'Pausar vídeo' : 'Reproducir vídeo'}
+                  aria-label={isPlaying ? 'Pausar video' : 'Reproducir video'}
                   className="w-11 h-11 bg-[#000000]/70 backdrop-blur-sm border border-white/[0.2] flex items-center justify-center text-[#F4F4F0] hover:bg-[#F4F4F0] hover:text-[#000000] transition-colors cursor-pointer"
                 >
                   {isPlaying ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4" />}
@@ -266,7 +266,7 @@ export function ExperienceSection() {
                 <button
                   type="button"
                   onClick={toggleMute}
-                  aria-label={isMuted ? 'Activar sonido' : 'Silenciar vídeo'}
+                  aria-label={isMuted ? 'Activar sonido' : 'Silenciar video'}
                   className="w-11 h-11 bg-[#000000]/70 backdrop-blur-sm border border-white/[0.2] flex items-center justify-center text-[#F4F4F0] hover:bg-[#F4F4F0] hover:text-[#000000] transition-colors cursor-pointer"
                 >
                   {isMuted ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4" />}
