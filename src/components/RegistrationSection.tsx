@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { Loader2, X } from 'lucide-react';
+import { MinimalArrow } from './MinimalArrow';
 
 export type ContactChannel = 'WhatsApp' | 'Mail' | 'Instagram';
 export type Destination2027 = 'Mar Rojo' | 'Raja Ampat' | 'Puedo ir a los dos';
@@ -187,7 +188,7 @@ export function RegistrationSection({
       );
       formData.append('_template', 'table');
       formData.append('_captcha', 'false');
-      formData.append('_url', window.location.href);
+      formData.append('_url', window.location.origin);
 
       if (cleanSubmission.channel === 'Mail') {
         formData.append('_replyto', cleanSubmission.contact);
@@ -601,12 +602,7 @@ export function RegistrationSection({
                       ) : (
                         <>
                           <span>Enviar</span>
-                          <span
-                            aria-hidden="true"
-                            className="leading-none transition-transform duration-150 group-hover:translate-x-0.5"
-                          >
-                            →
-                          </span>
+                          <MinimalArrow />
                         </>
                       )}
                     </button>

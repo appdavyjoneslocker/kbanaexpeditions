@@ -2,6 +2,7 @@ import { useRef, useState } from 'react';
 import { motion, useReducedMotion, useScroll, useTransform } from 'motion/react';
 import { BRAND_COPY } from '../config/brand';
 import { MEDIA_ASSETS } from '../config/media';
+import { MinimalArrow } from './MinimalArrow';
 
 interface HeroSectionProps {
   onNavigateToForm: () => void;
@@ -142,15 +143,10 @@ export function HeroSection({ onNavigateToForm }: HeroSectionProps) {
             <button
               type="button"
               onClick={onNavigateToForm}
-              className="group w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-[#FFFFFF] hover:bg-[#F4F4F0] text-[#000000] text-xs sm:text-sm font-semibold uppercase tracking-[0.14em] px-6 sm:px-8 py-4 transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white"
+              className="group w-full sm:w-auto inline-flex items-center justify-center gap-2.5 bg-[#FFFFFF] hover:bg-[#F4F4F0] text-[#000000] text-xs sm:text-sm font-semibold uppercase tracking-[0.14em] px-6 sm:px-8 py-4 transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white"
             >
               <span>¿Te sumás a la próxima?</span>
-              <span
-                aria-hidden="true"
-                className="leading-none transition-transform duration-150 group-hover:translate-x-0.5"
-              >
-                →
-              </span>
+              <MinimalArrow />
             </button>
 
             <a

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { Menu, X } from 'lucide-react';
 import { KbanaLogo } from './KbanaLogo';
+import { InstagramIcon } from './InstagramIcon';
 import { ThemeToggle } from './ThemeToggle';
 import { INSTAGRAM_HANDLE, INSTAGRAM_URL } from '../config/media';
 
@@ -165,10 +166,12 @@ export function Navbar({ onToggleTheme }: NavbarProps) {
                 target="_blank"
                 rel="noopener noreferrer"
                 onClick={() => setMobileOpen(false)}
-                className="py-4 text-xs uppercase tracking-[0.16em] text-[#A3A39E] hover:text-[#F4F4F0] transition-colors flex items-center justify-between"
+                className="py-4 text-xs uppercase tracking-[0.16em] text-[#A3A39E] hover:text-[#F4F4F0] transition-colors flex items-center"
               >
-                <span>{INSTAGRAM_HANDLE}</span>
-                <span aria-hidden="true">↗</span>
+                <span className="inline-flex items-center gap-2">
+                  <span>{INSTAGRAM_HANDLE}</span>
+                  <InstagramIcon className="w-3.5 h-3.5 shrink-0" />
+                </span>
               </a>
               <ThemeToggle
                 theme="dark"

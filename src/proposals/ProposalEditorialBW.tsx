@@ -8,6 +8,8 @@ import {
 } from 'motion/react';
 import { Menu, Pause, Play, Plus, Minus, Volume2, VolumeX, X } from 'lucide-react';
 import { KbanaLogo } from '../components/KbanaLogo';
+import { InstagramIcon } from '../components/InstagramIcon';
+import { MinimalArrow } from '../components/MinimalArrow';
 import { ThemeToggle } from '../components/ThemeToggle';
 import { EditorialBanner } from '../components/EditorialBanner';
 import {
@@ -266,10 +268,12 @@ export function ProposalEditorialBW({
                   target="_blank"
                   rel="noopener noreferrer"
                   onClick={() => setMobileOpen(false)}
-                  className="py-4 text-[#636360] flex items-center justify-between"
+                  className="py-4 text-[#636360] flex items-center"
                 >
-                  <span>{INSTAGRAM_HANDLE}</span>
-                  <span aria-hidden="true">↗</span>
+                  <span className="inline-flex items-center gap-2">
+                    <span>{INSTAGRAM_HANDLE}</span>
+                    <InstagramIcon className="w-3.5 h-3.5 shrink-0" />
+                  </span>
                 </a>
                 <ThemeToggle
                   theme="light"
@@ -313,15 +317,10 @@ export function ProposalEditorialBW({
                 <button
                   type="button"
                   onClick={() => onNavigateToForm('Mar Rojo')}
-                  className="group w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-[#0A0A0A] hover:bg-[#262626] text-[#FFFFFF] text-xs sm:text-sm font-semibold uppercase tracking-[0.14em] px-7 py-4 transition-colors cursor-pointer"
+                  className="group w-full sm:w-auto inline-flex items-center justify-center gap-2.5 bg-[#0A0A0A] hover:bg-[#262626] text-[#FFFFFF] text-xs sm:text-sm font-semibold uppercase tracking-[0.14em] px-7 py-4 transition-colors cursor-pointer"
                 >
                   <span>¿Te sumás a la próxima?</span>
-                  <span
-                    aria-hidden="true"
-                    className="leading-none group-hover:translate-x-0.5 transition-transform"
-                  >
-                    →
-                  </span>
+                  <MinimalArrow />
                 </button>
 
                 <a
@@ -568,15 +567,10 @@ export function ProposalEditorialBW({
                 <button
                   type="button"
                   onClick={() => onNavigateToForm('Mar Rojo')}
-                  className="group w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-[#0A0A0A] hover:bg-[#262626] text-[#FFFFFF] text-xs sm:text-sm font-semibold uppercase tracking-[0.14em] px-7 py-4 transition-colors duration-150 cursor-pointer shrink-0"
+                  className="group w-full sm:w-auto inline-flex items-center justify-center gap-2.5 bg-[#0A0A0A] hover:bg-[#262626] text-[#FFFFFF] text-xs sm:text-sm font-semibold uppercase tracking-[0.14em] px-7 py-4 transition-colors duration-150 cursor-pointer shrink-0"
                 >
                   <span>Sumarme a la próxima</span>
-                  <span
-                    aria-hidden="true"
-                    className="leading-none transition-transform duration-150 group-hover:translate-x-0.5"
-                  >
-                    →
-                  </span>
+                  <MinimalArrow />
                 </button>
               </div>
             </div>
@@ -820,15 +814,10 @@ export function ProposalEditorialBW({
                     <button
                       type="button"
                       onClick={() => onNavigateToForm(dest.targetDestination)}
-                      className="group w-full sm:w-auto inline-flex items-center justify-center gap-2 border border-black/35 hover:border-[#0A0A0A] hover:bg-[#0A0A0A] text-[#0A0A0A] hover:text-[#FFFFFF] text-xs sm:text-sm font-semibold uppercase tracking-[0.14em] px-6 py-4 transition-colors duration-150 cursor-pointer"
+                      className="group w-full sm:w-auto inline-flex items-center justify-center gap-2.5 border border-black/35 hover:border-[#0A0A0A] hover:bg-[#0A0A0A] text-[#0A0A0A] hover:text-[#FFFFFF] text-xs sm:text-sm font-semibold uppercase tracking-[0.14em] px-6 py-4 transition-colors duration-150 cursor-pointer"
                     >
                       <span>{dest.ctaLabel}</span>
-                      <span
-                        aria-hidden="true"
-                        className="leading-none transition-transform duration-150 group-hover:translate-x-0.5"
-                      >
-                        →
-                      </span>
+                      <MinimalArrow />
                     </button>
                   </div>
                 </div>
@@ -855,15 +844,10 @@ export function ProposalEditorialBW({
                 href={INSTAGRAM_URL}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="group inline-flex items-center justify-center gap-2 bg-[#0A0A0A] hover:bg-[#262626] text-[#FFFFFF] text-xs sm:text-sm font-semibold uppercase tracking-[0.14em] px-6 py-4 transition-colors duration-150"
+                className="inline-flex items-center justify-center gap-2.5 bg-[#0A0A0A] hover:bg-[#262626] text-[#FFFFFF] text-xs sm:text-sm font-semibold uppercase tracking-[0.14em] px-6 py-4 transition-colors duration-150"
               >
                 <span>Seguí a {INSTAGRAM_HANDLE}</span>
-                <span
-                  aria-hidden="true"
-                  className="leading-none transition-transform duration-150 group-hover:translate-x-0.5"
-                >
-                  →
-                </span>
+                <InstagramIcon className="w-4 h-4 shrink-0" />
               </a>
 
               <button
@@ -969,10 +953,10 @@ export function ProposalEditorialBW({
                 href={INSTAGRAM_URL}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center justify-center gap-2 border border-white/[0.25] hover:border-[#F4F4F0] hover:bg-[#F4F4F0] text-[#F4F4F0] hover:text-[#000000] font-mono uppercase tracking-[0.14em] text-xs px-5 py-3.5 transition-colors"
+                className="inline-flex items-center justify-center gap-2.5 border border-white/[0.25] hover:border-[#F4F4F0] hover:bg-[#F4F4F0] text-[#F4F4F0] hover:text-[#000000] font-mono uppercase tracking-[0.14em] text-xs px-5 py-3.5 transition-colors"
               >
                 <span>{INSTAGRAM_HANDLE}</span>
-                <span aria-hidden="true">↗</span>
+                <InstagramIcon className="w-3.5 h-3.5 shrink-0" />
               </a>
 
               <button

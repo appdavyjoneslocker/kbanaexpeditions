@@ -1,6 +1,8 @@
 import { motion } from 'motion/react';
 import { UPCOMING_EXPEDITIONS } from '../config/expeditions';
 import { INSTAGRAM_HANDLE, INSTAGRAM_URL } from '../config/media';
+import { InstagramIcon } from './InstagramIcon';
+import { MinimalArrow } from './MinimalArrow';
 import type { Destination2027 } from './RegistrationSection';
 
 interface UpcomingDestinationsProps {
@@ -87,15 +89,10 @@ export function UpcomingDestinations({
                   <button
                     type="button"
                     onClick={() => onNavigateToForm(dest.targetDestination)}
-                    className="group w-full sm:w-auto inline-flex items-center justify-center gap-2 border border-[#F4F4F0]/50 hover:border-[#F4F4F0] hover:bg-[#F4F4F0] text-[#F4F4F0] hover:text-[#000000] text-xs sm:text-sm font-semibold uppercase tracking-[0.14em] px-5 sm:px-6 py-4 transition-colors duration-150 cursor-pointer"
+                    className="group w-full sm:w-auto inline-flex items-center justify-center gap-2.5 border border-[#F4F4F0]/50 hover:border-[#F4F4F0] hover:bg-[#F4F4F0] text-[#F4F4F0] hover:text-[#000000] text-xs sm:text-sm font-semibold uppercase tracking-[0.14em] px-5 sm:px-6 py-4 transition-colors duration-150 cursor-pointer"
                   >
                     <span>{dest.ctaLabel}</span>
-                    <span
-                      aria-hidden="true"
-                      className="leading-none transition-transform duration-150 group-hover:translate-x-0.5"
-                    >
-                      →
-                    </span>
+                    <MinimalArrow />
                   </button>
                 </div>
               </div>
@@ -127,15 +124,10 @@ export function UpcomingDestinations({
               href={INSTAGRAM_URL}
               target="_blank"
               rel="noopener noreferrer"
-              className="group inline-flex items-center justify-center gap-2 bg-[#FFFFFF] hover:bg-[#F4F4F0] text-[#000000] text-xs sm:text-sm font-semibold uppercase tracking-[0.14em] px-5 sm:px-6 py-4 transition-colors duration-150"
+              className="inline-flex items-center justify-center gap-2.5 bg-[#FFFFFF] hover:bg-[#F4F4F0] text-[#000000] text-xs sm:text-sm font-semibold uppercase tracking-[0.14em] px-5 sm:px-6 py-4 transition-colors duration-150"
             >
               <span>Seguí a {INSTAGRAM_HANDLE}</span>
-              <span
-                aria-hidden="true"
-                className="leading-none transition-transform duration-150 group-hover:translate-x-0.5"
-              >
-                →
-              </span>
+              <InstagramIcon className="w-4 h-4 shrink-0" />
             </a>
 
             <button

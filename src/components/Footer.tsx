@@ -1,4 +1,5 @@
 import { KbanaLogo } from './KbanaLogo';
+import { InstagramIcon } from './InstagramIcon';
 import { INSTAGRAM_HANDLE, INSTAGRAM_URL } from '../config/media';
 import { BRAND_COPY } from '../config/brand';
 
@@ -26,10 +27,10 @@ export function Footer({ onNavigateToForm }: FooterProps) {
               href={INSTAGRAM_URL}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center justify-center gap-2 border border-white/[0.25] hover:border-[#F4F4F0] hover:bg-[#F4F4F0] text-[#F4F4F0] hover:text-[#000000] font-mono uppercase tracking-[0.14em] text-xs px-5 py-3.5 transition-colors"
+              className="inline-flex items-center justify-center gap-2.5 border border-white/[0.25] hover:border-[#F4F4F0] hover:bg-[#F4F4F0] text-[#F4F4F0] hover:text-[#000000] font-mono uppercase tracking-[0.14em] text-xs px-5 py-3.5 transition-colors"
             >
               <span>{INSTAGRAM_HANDLE}</span>
-              <span aria-hidden="true">↗</span>
+              <InstagramIcon className="w-3.5 h-3.5 shrink-0" />
             </a>
 
             <button

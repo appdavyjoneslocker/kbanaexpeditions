@@ -2,6 +2,7 @@ import { motion, useReducedMotion } from 'motion/react';
 import { BRAND_COPY, BRAND_IMAGES } from '../config/brand';
 import { EXPEDITION_SPECS, ITINERARY_STAGES } from '../config/expeditions';
 import { EditorialBanner } from './EditorialBanner';
+import { MinimalArrow } from './MinimalArrow';
 
 interface FeaturedExpeditionProps {
   onNavigateToForm: () => void;
@@ -201,15 +202,10 @@ export function FeaturedExpedition({ onNavigateToForm }: FeaturedExpeditionProps
               <button
                 type="button"
                 onClick={onNavigateToForm}
-                className="group w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-[#FFFFFF] hover:bg-[#F4F4F0] text-[#000000] text-xs sm:text-sm font-semibold uppercase tracking-[0.14em] px-6 sm:px-8 py-4 transition-colors duration-150 cursor-pointer shrink-0"
+                className="group w-full sm:w-auto inline-flex items-center justify-center gap-2.5 bg-[#FFFFFF] hover:bg-[#F4F4F0] text-[#000000] text-xs sm:text-sm font-semibold uppercase tracking-[0.14em] px-6 sm:px-8 py-4 transition-colors duration-150 cursor-pointer shrink-0"
               >
                 <span>Sumarme a la próxima</span>
-                <span
-                  aria-hidden="true"
-                  className="leading-none transition-transform duration-150 group-hover:translate-x-0.5"
-                >
-                  →
-                </span>
+                <MinimalArrow />
               </button>
             </div>
           </div>
