@@ -62,12 +62,12 @@ export function Navbar({ onToggleTheme }: NavbarProps) {
           : 'bg-[#000000]/45 backdrop-blur-sm border-white/[0.08]'
       }`}
     >
-      <div className="max-w-[1360px] mx-auto px-6 sm:px-8 h-16 flex items-center justify-between gap-8">
+      <div className="max-w-[1360px] mx-auto px-6 sm:px-8 h-[68px] sm:h-[72px] flex items-center justify-between gap-6 sm:gap-8">
         {/* Zone 1: Brand wordmark (10° manual logo) */}
         <a
           href="#hero"
           aria-label="KBANA Expeditions — Inicio"
-          className="inline-flex items-center whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#F4F4F0]"
+          className="inline-flex items-center pl-[3px] whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#F4F4F0]"
         >
           <KbanaLogo size="md" variant="outline-white" />
         </a>
@@ -114,7 +114,7 @@ export function Navbar({ onToggleTheme }: NavbarProps) {
             onClick={() => setMobileOpen((prev) => !prev)}
             aria-expanded={mobileOpen}
             aria-label={mobileOpen ? 'Cerrar menú' : 'Abrir menú'}
-            className="md:hidden inline-flex items-center justify-center w-11 h-11 -mr-2 text-[#F4F4F0] hover:opacity-75 transition-opacity cursor-pointer shrink-0"
+            className="md:hidden inline-flex items-center justify-center w-10 h-10 -mr-2 text-[#F4F4F0] hover:opacity-75 transition-opacity cursor-pointer shrink-0"
           >
             {mobileOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
           </button>

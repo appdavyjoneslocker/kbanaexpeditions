@@ -1,5 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
-import { AnimatePresence, motion } from 'motion/react';
+import {
+  AnimatePresence,
+  motion,
+  useReducedMotion,
+  useScroll,
+  useTransform,
+} from 'motion/react';
 import { Menu, Pause, Play, Plus, Minus, Volume2, VolumeX, X } from 'lucide-react';
 import { KbanaLogo } from '../components/KbanaLogo';
 import { ThemeToggle } from '../components/ThemeToggle';
@@ -38,8 +44,18 @@ export function ProposalEditorialBW({
   onNavigateToForm,
   onToggleTheme,
 }: ProposalEditorialBWProps) {
+  const heroSectionRef = useRef<HTMLElement>(null);
   const heroVideoRef = useRef<HTMLVideoElement>(null);
   const [heroReady, setHeroReady] = useState(false);
+  const prefersReducedMotion = useReducedMotion();
+
+  const { scrollYProgress: heroScrollProgress } = useScroll({
+    target: heroSectionRef,
+    offset: ['start start', 'end start'],
+  });
+  const heroMediaY = useTransform(heroScrollProgress, [0, 1], ['0%', '8%']);
+  const heroMediaScale = useTransform(heroScrollProgress, [0, 1], [1.08, 1.14]);
+
   const [scrolled, setScrolled] = useState(false);
   const [scrollProgress, setScrollProgress] = useState(0);
   const [activeSection, setActiveSection] = useState('');
@@ -150,11 +166,11 @@ export function ProposalEditorialBW({
             : 'bg-[#FFFFFF]/90 backdrop-blur-sm border-black/[0.08]'
         }`}
       >
-        <div className="max-w-[1360px] mx-auto px-6 sm:px-8 h-16 flex items-center justify-between gap-8">
+        <div className="max-w-[1360px] mx-auto px-6 sm:px-8 h-[68px] sm:h-[72px] flex items-center justify-between gap-6 sm:gap-8">
           <a
             href="#hero"
             aria-label="KBANA Expeditions — Inicio"
-            className="inline-flex items-center whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#0A0A0A]"
+            className="inline-flex items-center pl-[3px] whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#0A0A0A]"
           >
             <KbanaLogo size="md" variant="solid-white" />
           </a>
@@ -200,7 +216,7 @@ export function ProposalEditorialBW({
               onClick={() => setMobileOpen((p) => !p)}
               aria-expanded={mobileOpen}
               aria-label={mobileOpen ? 'Cerrar menú' : 'Abrir menú'}
-              className="md:hidden inline-flex items-center justify-center w-11 h-11 -mr-2 text-[#0A0A0A] cursor-pointer"
+              className="md:hidden inline-flex items-center justify-center w-10 h-10 -mr-2 text-[#0A0A0A] cursor-pointer"
             >
               {mobileOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
             </button>
@@ -272,6 +288,7 @@ export function ProposalEditorialBW({
       <main>
         {/* 1. Split Hero Compacto & Limpio */}
         <section
+          ref={heroSectionRef}
           id="hero"
           className="max-w-[1360px] mx-auto px-6 sm:px-8 pt-5 pb-6 sm:py-10 lg:py-12"
         >
@@ -296,12 +313,12 @@ export function ProposalEditorialBW({
                 <button
                   type="button"
                   onClick={() => onNavigateToForm('Mar Rojo')}
-                  className="group w-full sm:w-auto inline-flex items-center justify-center gap-3 bg-[#0A0A0A] hover:bg-[#262626] text-[#FFFFFF] text-xs sm:text-sm font-semibold uppercase tracking-[0.14em] px-7 py-4 transition-colors cursor-pointer"
+                  className="group w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-[#0A0A0A] hover:bg-[#262626] text-[#FFFFFF] text-xs sm:text-sm font-semibold uppercase tracking-[0.14em] px-7 py-4 transition-colors cursor-pointer"
                 >
                   <span>¿Te vienes a la próxima?</span>
                   <span
                     aria-hidden="true"
-                    className="group-hover:translate-x-1 transition-transform"
+                    className="leading-none group-hover:translate-x-0.5 transition-transform"
                   >
                     →
                   </span>
@@ -319,26 +336,35 @@ export function ProposalEditorialBW({
 
             {/* Right Full-Height Ocean Video Showcase (cropped clean of top watermark) */}
             <div className="lg:col-span-6 min-w-0 relative min-h-[380px] sm:min-h-[480px] bg-[#0A0A0A] overflow-hidden">
-              <img
-                src={MEDIA_ASSETS.heroVideo.poster}
-                alt="Expedición submarina KBANA en el Mar Rojo"
-                fetchPriority="high"
-                className="absolute inset-0 w-full h-full object-cover object-center scale-[1.08]"
-              />
-              <video
-                ref={heroVideoRef}
-                src={MEDIA_ASSETS.heroVideo.src}
-                poster={MEDIA_ASSETS.heroVideo.poster}
-                autoPlay
-                loop
-                muted
-                playsInline
-                preload="auto"
-                onPlaying={() => setHeroReady(true)}
-                className={`absolute inset-0 w-full h-full object-cover object-center scale-[1.08] transition-opacity duration-500 ${
-                  heroReady ? 'opacity-100' : 'opacity-0'
-                }`}
-              />
+              <motion.div
+                style={
+                  prefersReducedMotion
+                    ? { scale: 1.08 }
+                    : { y: heroMediaY, scale: heroMediaScale }
+                }
+                className="absolute inset-0 will-change-transform"
+              >
+                <img
+                  src={MEDIA_ASSETS.heroVideo.poster}
+                  alt="Expedición submarina KBANA en el Mar Rojo"
+                  fetchPriority="high"
+                  className="absolute inset-0 w-full h-full object-cover object-center"
+                />
+                <video
+                  ref={heroVideoRef}
+                  src={MEDIA_ASSETS.heroVideo.src}
+                  poster={MEDIA_ASSETS.heroVideo.poster}
+                  autoPlay
+                  loop
+                  muted
+                  playsInline
+                  preload="auto"
+                  onPlaying={() => setHeroReady(true)}
+                  className={`absolute inset-0 w-full h-full object-cover object-center transition-opacity duration-500 ${
+                    heroReady ? 'opacity-100' : 'opacity-0'
+                  }`}
+                />
+              </motion.div>
               <div
                 aria-hidden="true"
                 className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-black/20"
@@ -431,7 +457,7 @@ export function ProposalEditorialBW({
 
           {/* Ex-01 Logbook */}
           <div className="max-w-[1360px] mx-auto px-6 sm:px-8 py-8 sm:py-14">
-            <div className="pb-6 sm:pb-10 border-b border-black/15">
+            <div className="pb-6 sm:pb-10">
               <div className="flex flex-wrap items-center justify-between gap-2 font-mono uppercase tracking-[0.15em] text-[11px] sm:text-xs text-[#525252] mb-3 sm:mb-4">
                 <span>Bitácora Ex-01 · Edición inaugural</span>
                 <span>27°43&apos;N 34°15&apos;E · Mar Rojo, Egipto</span>
@@ -455,11 +481,27 @@ export function ProposalEditorialBW({
               </div>
             </div>
 
+            <motion.div
+              initial={prefersReducedMotion ? false : { scaleX: 0 }}
+              whileInView={{ scaleX: 1 }}
+              viewport={{ once: true, amount: 0.4 }}
+              transition={{ duration: 0.65, ease: [0.16, 1, 0.3, 1] }}
+              className="h-px bg-black/15 origin-left"
+            />
+
             {/* 4-Column Spec Grid */}
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-px bg-black/[0.12] border-b border-black/15">
-              {EXPEDITION_SPECS.map((spec) => (
-                <div
+              {EXPEDITION_SPECS.map((spec, idx) => (
+                <motion.div
                   key={spec.label}
+                  initial={prefersReducedMotion ? false : { opacity: 0, y: 12 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, amount: 0.25 }}
+                  transition={{
+                    duration: 0.45,
+                    delay: idx * 0.06,
+                    ease: [0.16, 1, 0.3, 1],
+                  }}
                   className="bg-[#FFFFFF] py-4 sm:p-5 lg:first:pl-0 lg:last:pr-0 min-w-0"
                 >
                   <div className="font-mono uppercase tracking-[0.15em] text-[11px] sm:text-xs text-[#525252] mb-1.5">
@@ -468,20 +510,35 @@ export function ProposalEditorialBW({
                   <div className="text-sm sm:text-base font-semibold text-[#0A0A0A] tabular-nums">
                     {spec.value}
                   </div>
-                </div>
+                </motion.div>
               ))}
             </div>
 
             {/* Itinerary */}
             <div className="pt-7 sm:pt-10">
-              <div className="font-mono uppercase tracking-[0.15em] text-xs text-[#525252] pb-3.5 border-b border-black/15">
+              <div className="font-mono uppercase tracking-[0.15em] text-xs text-[#525252] pb-3.5">
                 Itinerario de ruta · Ex-01
               </div>
+              <motion.div
+                initial={prefersReducedMotion ? false : { scaleX: 0 }}
+                whileInView={{ scaleX: 1 }}
+                viewport={{ once: true, amount: 0.4 }}
+                transition={{ duration: 0.65, ease: [0.16, 1, 0.3, 1] }}
+                className="h-px bg-black/15 origin-left"
+              />
 
               <div className="grid grid-cols-1 lg:grid-cols-3 divide-y lg:divide-y-0 lg:divide-x divide-black/15 border-b border-black/15">
-                {ITINERARY_STAGES.map((stage) => (
-                  <div
+                {ITINERARY_STAGES.map((stage, idx) => (
+                  <motion.div
                     key={stage.index}
+                    initial={prefersReducedMotion ? false : { opacity: 0, y: 14 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true, amount: 0.2 }}
+                    transition={{
+                      duration: 0.48,
+                      delay: idx * 0.08,
+                      ease: [0.16, 1, 0.3, 1],
+                    }}
                     className="py-5 sm:py-7 lg:py-9 lg:px-8 lg:first:pl-0 lg:last:pr-0 min-w-0 flex flex-col justify-between space-y-3 sm:space-y-4"
                   >
                     <div className="space-y-2.5 sm:space-y-3">
@@ -500,7 +557,7 @@ export function ProposalEditorialBW({
                     <p className="text-sm sm:text-base text-[#525252] leading-relaxed">
                       {stage.description}
                     </p>
-                  </div>
+                  </motion.div>
                 ))}
               </div>
 
@@ -511,12 +568,12 @@ export function ProposalEditorialBW({
                 <button
                   type="button"
                   onClick={() => onNavigateToForm('Mar Rojo')}
-                  className="group w-full sm:w-auto inline-flex items-center justify-center gap-3 bg-[#0A0A0A] hover:bg-[#262626] text-[#FFFFFF] text-xs sm:text-sm font-semibold uppercase tracking-[0.14em] px-7 py-4 transition-colors duration-150 cursor-pointer shrink-0"
+                  className="group w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-[#0A0A0A] hover:bg-[#262626] text-[#FFFFFF] text-xs sm:text-sm font-semibold uppercase tracking-[0.14em] px-7 py-4 transition-colors duration-150 cursor-pointer shrink-0"
                 >
                   <span>Apuntarme a la próxima</span>
                   <span
                     aria-hidden="true"
-                    className="transition-transform duration-150 group-hover:translate-x-1"
+                    className="leading-none transition-transform duration-150 group-hover:translate-x-0.5"
                   >
                     →
                   </span>
@@ -763,12 +820,12 @@ export function ProposalEditorialBW({
                     <button
                       type="button"
                       onClick={() => onNavigateToForm(dest.targetDestination)}
-                      className="group w-full sm:w-auto inline-flex items-center justify-center gap-3 border border-black/35 hover:border-[#0A0A0A] hover:bg-[#0A0A0A] text-[#0A0A0A] hover:text-[#FFFFFF] text-xs sm:text-sm font-semibold uppercase tracking-[0.14em] px-6 py-4 transition-colors duration-150 cursor-pointer"
+                      className="group w-full sm:w-auto inline-flex items-center justify-center gap-2 border border-black/35 hover:border-[#0A0A0A] hover:bg-[#0A0A0A] text-[#0A0A0A] hover:text-[#FFFFFF] text-xs sm:text-sm font-semibold uppercase tracking-[0.14em] px-6 py-4 transition-colors duration-150 cursor-pointer"
                     >
                       <span>{dest.ctaLabel}</span>
                       <span
                         aria-hidden="true"
-                        className="transition-transform duration-150 group-hover:translate-x-1"
+                        className="leading-none transition-transform duration-150 group-hover:translate-x-0.5"
                       >
                         →
                       </span>
@@ -798,10 +855,15 @@ export function ProposalEditorialBW({
                 href={INSTAGRAM_URL}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center justify-center gap-3 bg-[#0A0A0A] hover:bg-[#262626] text-[#FFFFFF] text-xs sm:text-sm font-semibold uppercase tracking-[0.14em] px-6 py-4 transition-colors duration-150"
+                className="group inline-flex items-center justify-center gap-2 bg-[#0A0A0A] hover:bg-[#262626] text-[#FFFFFF] text-xs sm:text-sm font-semibold uppercase tracking-[0.14em] px-6 py-4 transition-colors duration-150"
               >
                 <span>Seguir a {INSTAGRAM_HANDLE}</span>
-                <span aria-hidden="true">→</span>
+                <span
+                  aria-hidden="true"
+                  className="leading-none transition-transform duration-150 group-hover:translate-x-0.5"
+                >
+                  →
+                </span>
               </a>
 
               <button

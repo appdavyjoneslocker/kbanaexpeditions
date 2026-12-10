@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { motion } from 'motion/react';
+import { motion, useReducedMotion, useScroll, useTransform } from 'motion/react';
 import { BRAND_COPY } from '../config/brand';
 import { MEDIA_ASSETS } from '../config/media';
 
@@ -8,8 +8,20 @@ interface HeroSectionProps {
 }
 
 export function HeroSection({ onNavigateToForm }: HeroSectionProps) {
+  const heroRef = useRef<HTMLElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const [isVideoReady, setIsVideoReady] = useState(false);
+  const prefersReducedMotion = useReducedMotion();
+
+  const { scrollYProgress } = useScroll({
+    target: heroRef,
+    offset: ['start start', 'end start'],
+  });
+
+  const mediaY = useTransform(scrollYProgress, [0, 1], ['0%', '10%']);
+  const mediaScale = useTransform(scrollYProgress, [0, 1], [1.08, 1.15]);
+  const copyY = useTransform(scrollYProgress, [0, 1], [0, -32]);
+  const copyOpacity = useTransform(scrollYProgress, [0, 0.7], [1, 0.12]);
 
   const handleLoadedMetadata = () => {
     if (MEDIA_ASSETS.heroVideo.isTrimmedStream) return;
@@ -40,43 +52,54 @@ export function HeroSection({ onNavigateToForm }: HeroSectionProps) {
 
   return (
     <section
+      ref={heroRef}
       id="hero"
-      className="relative flex flex-col justify-between min-h-[100svh] w-full pt-22 pb-10 px-6 sm:pt-28 sm:pb-16 sm:px-8 overflow-hidden bg-[#000000]"
+      className="relative flex flex-col justify-between min-h-[100svh] w-full pt-24 pb-10 px-6 sm:pt-28 sm:pb-16 sm:px-8 overflow-hidden bg-[#000000]"
     >
-      <img
-        src={MEDIA_ASSETS.heroVideo.poster}
-        alt="Expedición KBANA bajo el mar"
+      <motion.div
         aria-hidden="true"
-        fetchPriority="high"
-        decoding="async"
-        className="absolute inset-0 w-full h-full object-cover object-center scale-[1.08]"
-      />
+        style={
+          prefersReducedMotion
+            ? { scale: 1.08 }
+            : { y: mediaY, scale: mediaScale }
+        }
+        className="absolute inset-0 will-change-transform"
+      >
+        <img
+          src={MEDIA_ASSETS.heroVideo.poster}
+          alt="Expedición KBANA bajo el mar"
+          aria-hidden="true"
+          fetchPriority="high"
+          decoding="async"
+          className="absolute inset-0 w-full h-full object-cover object-center"
+        />
 
-      <video
-        ref={videoRef}
-        src={MEDIA_ASSETS.heroVideo.src}
-        poster={MEDIA_ASSETS.heroVideo.poster}
-        autoPlay
-        loop
-        muted
-        playsInline
-        preload="auto"
-        onLoadedMetadata={handleLoadedMetadata}
-        onTimeUpdate={handleTimeUpdate}
-        onPlaying={() => {
-          if (
-            MEDIA_ASSETS.heroVideo.isTrimmedStream ||
-            (videoRef.current &&
-              videoRef.current.currentTime >= MEDIA_ASSETS.heroVideo.startTime - 0.1)
-          ) {
-            setIsVideoReady(true);
-          }
-        }}
-        aria-label="Vídeo submarino de la expedición Ex-01 en el Mar Rojo"
-        className={`absolute inset-0 w-full h-full object-cover object-center scale-[1.08] transition-opacity duration-500 ${
-          isVideoReady ? 'opacity-100' : 'opacity-0'
-        }`}
-      />
+        <video
+          ref={videoRef}
+          src={MEDIA_ASSETS.heroVideo.src}
+          poster={MEDIA_ASSETS.heroVideo.poster}
+          autoPlay
+          loop
+          muted
+          playsInline
+          preload="auto"
+          onLoadedMetadata={handleLoadedMetadata}
+          onTimeUpdate={handleTimeUpdate}
+          onPlaying={() => {
+            if (
+              MEDIA_ASSETS.heroVideo.isTrimmedStream ||
+              (videoRef.current &&
+                videoRef.current.currentTime >= MEDIA_ASSETS.heroVideo.startTime - 0.1)
+            ) {
+              setIsVideoReady(true);
+            }
+          }}
+          aria-label="Vídeo submarino de la expedición Ex-01 en el Mar Rojo"
+          className={`absolute inset-0 w-full h-full object-cover object-center transition-opacity duration-500 ${
+            isVideoReady ? 'opacity-100' : 'opacity-0'
+          }`}
+        />
+      </motion.div>
 
       <div
         aria-hidden="true"
@@ -88,15 +111,21 @@ export function HeroSection({ onNavigateToForm }: HeroSectionProps) {
       />
 
       {/* Top phonetic signature cue directly under navbar */}
-      <div className="relative z-10 w-full max-w-[1360px] mx-auto">
+      <motion.div
+        style={prefersReducedMotion ? undefined : { opacity: copyOpacity }}
+        className="relative z-10 w-full max-w-[1360px] mx-auto"
+      >
         <p className="kbana-script text-xl sm:text-2xl text-[#F4F4F0]/95 -rotate-1 inline-block">
           Se escribe KBANA · se pronuncia Cabana
         </p>
-      </div>
+      </motion.div>
 
-      <div className="relative z-10 w-full max-w-[1360px] mx-auto mt-10">
+      <motion.div
+        style={prefersReducedMotion ? undefined : { y: copyY, opacity: copyOpacity }}
+        className="relative z-10 w-full max-w-[1360px] mx-auto mt-10 will-change-transform"
+      >
         <motion.div
-          initial={{ opacity: 0, y: 18 }}
+          initial={prefersReducedMotion ? false : { opacity: 0, y: 18 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
           className="max-w-4xl min-w-0"
@@ -113,12 +142,12 @@ export function HeroSection({ onNavigateToForm }: HeroSectionProps) {
             <button
               type="button"
               onClick={onNavigateToForm}
-              className="group w-full sm:w-auto inline-flex items-center justify-center gap-3 bg-[#FFFFFF] hover:bg-[#F4F4F0] text-[#000000] text-xs sm:text-sm font-semibold uppercase tracking-[0.14em] px-6 sm:px-8 py-4 transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white"
+              className="group w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-[#FFFFFF] hover:bg-[#F4F4F0] text-[#000000] text-xs sm:text-sm font-semibold uppercase tracking-[0.14em] px-6 sm:px-8 py-4 transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white"
             >
               <span>¿Te vienes a la próxima?</span>
               <span
                 aria-hidden="true"
-                className="transition-transform duration-150 group-hover:translate-x-1"
+                className="leading-none transition-transform duration-150 group-hover:translate-x-0.5"
               >
                 →
               </span>
@@ -138,7 +167,7 @@ export function HeroSection({ onNavigateToForm }: HeroSectionProps) {
             </a>
           </div>
         </motion.div>
-      </div>
+      </motion.div>
     </section>
   );
 }

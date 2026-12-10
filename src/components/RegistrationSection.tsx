@@ -587,7 +587,7 @@ export function RegistrationSection({
                     <button
                       type="submit"
                       disabled={isSubmitting}
-                      className={`group w-full sm:w-auto inline-flex items-center justify-center gap-3 disabled:opacity-75 text-xs sm:text-sm font-semibold uppercase tracking-[0.14em] px-8 py-4 transition-colors duration-150 cursor-pointer disabled:cursor-wait ${
+                      className={`group w-full sm:w-auto inline-flex items-center justify-center gap-2 disabled:opacity-75 text-xs sm:text-sm font-semibold uppercase tracking-[0.14em] px-8 py-4 transition-colors duration-150 cursor-pointer disabled:cursor-wait ${
                         isLight
                           ? 'bg-[#0A0A0A] hover:bg-[#262626] text-[#FFFFFF]'
                           : 'bg-[#FFFFFF] hover:bg-[#F4F4F0] text-[#000000]'
@@ -603,7 +603,7 @@ export function RegistrationSection({
                           <span>Enviar</span>
                           <span
                             aria-hidden="true"
-                            className="transition-transform duration-150 group-hover:translate-x-1"
+                            className="leading-none transition-transform duration-150 group-hover:translate-x-0.5"
                           >
                             →
                           </span>
