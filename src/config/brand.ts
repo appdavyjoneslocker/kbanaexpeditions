@@ -1,20 +1,7 @@
-import redSeaReefImg from '../assets/images/kbana_red_sea_reef_1796732831407.jpg';
-import deckCrewImg from '../assets/images/kbana_deck_crew_1796732831472.jpg';
-
 export const BRAND_IMAGES = {
-  // Real photographs extracted from KBANA brand manual PDF
-  tigerShark: '/images/manual/tiger-shark.jpg',
-  mantaRay: '/images/manual/manta-ray.jpg',
-  seaTurtle: '/images/manual/sea-turtle.jpg',
-  snowboardPeak: '/images/manual/snowboard-peak.jpg',
-  desertDunes: '/images/manual/desert-dunes.jpg',
-  mountainHike: '/images/manual/mountain-hike.jpg',
-  diverSchool: '/images/manual/diver-school.jpg',
-  alpineClouds: '/images/manual/alpine-clouds.jpg',
-  jungleTrain: '/images/manual/jungle-train.jpg',
-  // Supplemental high-res editorial scenes
-  redSeaReef: redSeaReefImg,
-  deckCrew: deckCrewImg,
+  snowboardPeak: '/images/manual/snowboard-peak.webp',
+  desertDunes: '/images/manual/desert-dunes.webp',
+  alpineClouds: '/images/manual/alpine-clouds.webp',
 } as const;
 
 export const BRAND_COPY = {

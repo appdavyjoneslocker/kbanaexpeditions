@@ -9,7 +9,7 @@ export function FaqSection() {
   return (
     <section
       id="faq"
-      className="relative scroll-mt-16 bg-[#000000] border-t border-white/[0.12] px-6 py-10 sm:px-8 sm:py-18"
+      className="relative scroll-mt-16 bg-[#000000] border-t border-white/[0.12] px-6 py-10 sm:px-8 sm:py-18 lg:py-22"
     >
       <div className="max-w-[1360px] mx-auto">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-10 lg:gap-16">

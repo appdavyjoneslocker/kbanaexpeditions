@@ -278,9 +278,6 @@ export function RegistrationSection({
     handleReset();
   };
 
-  const sectionBg = isLight
-    ? 'bg-[#FFFFFF] text-[#0A0A0A] border-black/10 theme-light'
-    : 'bg-[#000000] text-[#F4F4F0] border-white/[0.12]';
   const borderClass = isLight ? 'border-black/[0.12]' : 'border-white/[0.12]';
   const divideClass = isLight ? 'divide-black/[0.12]' : 'divide-white/[0.12]';
   const mutedText = isLight ? 'text-[#525252]' : 'text-[#A3A39E]';
@@ -300,7 +297,11 @@ export function RegistrationSection({
   return (
     <section
       id="inscripcion"
-      className={`relative scroll-mt-16 border-t px-6 py-10 sm:px-8 sm:py-18 ${sectionBg}`}
+      className={`relative scroll-mt-16 border-t px-6 py-10 sm:px-8 sm:py-18 lg:py-22 ${
+        isLight
+          ? 'bg-[#FFFFFF] text-[#0A0A0A] border-black/10 theme-light'
+          : 'bg-[#000000] text-[#F4F4F0] border-white/[0.12]'
+      }`}
     >
       <span id="form" aria-hidden="true" className="absolute top-0 left-0" />
       <div className="max-w-[1360px] mx-auto">

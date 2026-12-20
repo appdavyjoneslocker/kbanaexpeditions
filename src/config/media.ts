@@ -53,7 +53,7 @@ function buildVideoSource(
 const heroSource = buildVideoSource(
   CLOUDINARY_URLS.video1_pecios_y_hero,
   '',
-  'so_4.5,eo_12.6,ac_none,w_1080,f_auto,q_auto'
+  'so_4.5,eo_12.6,ac_none,w_720,f_auto,q_auto'
 );
 
 const capsule1Source = buildVideoSource(
