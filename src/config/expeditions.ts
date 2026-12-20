@@ -1,36 +1,5 @@
 import type { Destination2027 } from '../components/RegistrationSection';
 
-export const EXPEDITION_SPECS = [
-  { label: 'Destino', value: 'Mar Rojo, Egipto' },
-  { label: 'Formato', value: 'Expedición & Vida a bordo' },
-  { label: 'Nivel', value: 'Open Water / Advanced' },
-  { label: 'Cupos', value: 'Grupo reducido' },
-] as const;
-
-export const ITINERARY_STAGES = [
-  {
-    index: '01',
-    location: 'RAS MOHAMMED · TIRAN',
-    title: 'Arrecifes verticales y coral blando',
-    description:
-      'Paredes verticales cubiertas de coral blando, jardines someros y aguas cristalinas con más de 30 metros de visibilidad en los puntos más vivos del Mar Rojo.',
-  },
-  {
-    index: '02',
-    location: 'VIDA A BORDO · 7 DÍAS',
-    title: 'Inmersiones del amanecer a la noche',
-    description:
-      'Dejamos tierra firme para vivir una semana de buceo intenso, vida a bordo y grupo reducido, aprovechando cada inmersión desde las primeras luces hasta las nocturnas.',
-  },
-  {
-    index: '03',
-    location: 'SS THISTLEGORM · SATAYA',
-    title: 'Delfines en libertad y pecios históricos',
-    description:
-      'Encuentros cercanos con delfines en libertad, tortugas, vida pelágica e inmersiones míticas en pecios cargados de historia submarina.',
-  },
-] as const;
-
 export const EXPERIENCE_PILLARS = [
   {
     number: '01',

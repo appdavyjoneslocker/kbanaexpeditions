@@ -1,5 +1,4 @@
-import { useRef } from 'react';
-import { motion, useReducedMotion, useScroll, useTransform } from 'motion/react';
+import { useEffect, useRef, useState } from 'react';
 
 interface EditorialBannerProps {
   image: string;
@@ -9,49 +8,103 @@ interface EditorialBannerProps {
   metaLeft?: string;
   accentColor?: string;
   objectPosition?: string;
+  heightClass?: string;
+  gentleParallax?: boolean;
 }
 
 /**
- * Compact panoramic full-width photo divider sourced from the KBANA brand manual.
- * Uses GPU-composited scroll parallax (translateY) and respects reduced-motion.
+ * Compact panoramic full-width photo divider.
+ * Uses pure GPU-composited CSS scroll parallax and IntersectionObserver reveal.
  */
 export function EditorialBanner({
   image,
   alt,
   objectPosition = 'object-center',
+  heightClass = 'h-[135px] sm:h-[190px] lg:h-[225px]',
+  gentleParallax = false,
 }: EditorialBannerProps) {
   const containerRef = useRef<HTMLDivElement>(null);
-  const prefersReducedMotion = useReducedMotion();
+  const imgRef = useRef<HTMLImageElement>(null);
+  const [visible, setVisible] = useState(false);
 
-  const { scrollYProgress } = useScroll({
-    target: containerRef,
-    offset: ['start end', 'end start'],
-  });
+  useEffect(() => {
+    const container = containerRef.current;
+    if (!container) return;
 
-  const parallaxY = useTransform(scrollYProgress, [0, 1], ['-9%', '9%']);
+    const prefersReduced =
+      typeof window !== 'undefined' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    if (prefersReduced || typeof IntersectionObserver === 'undefined') {
+      setVisible(true);
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setVisible(true);
+          observer.disconnect();
+        }
+      },
+      { threshold: 0.1 }
+    );
+    observer.observe(container);
+
+    let rafId = 0;
+    const maxShift = gentleParallax ? 3.5 : 9;
+    const scale = gentleParallax ? 1.08 : 1.22;
+
+    const updateParallax = () => {
+      rafId = 0;
+      const img = imgRef.current;
+      if (!img) return;
+      const rect = container.getBoundingClientRect();
+      const vh = window.innerHeight || 1;
+      const progress = Math.max(
+        0,
+        Math.min(1, (vh - rect.top) / (vh + rect.height))
+      );
+      const yPercent = (progress * 2 - 1) * maxShift;
+      img.style.transform = `translate3d(0, ${yPercent.toFixed(2)}%, 0) scale(${scale})`;
+    };
+
+    const onScroll = () => {
+      if (!rafId) rafId = window.requestAnimationFrame(updateParallax);
+    };
+
+    updateParallax();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll, { passive: true });
+
+    return () => {
+      observer.disconnect();
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+      if (rafId) window.cancelAnimationFrame(rafId);
+    };
+  }, [gentleParallax]);
 
   return (
     <div
       ref={containerRef}
-      className="relative w-full h-[135px] sm:h-[190px] lg:h-[225px] overflow-hidden bg-[#0A0A0A] select-none"
+      className={`relative w-full overflow-hidden bg-[#0A0A0A] select-none ${heightClass}`}
     >
-      <motion.div
-        initial={prefersReducedMotion ? false : { opacity: 0.78, scale: 1.05 }}
-        whileInView={{ opacity: 1, scale: 1 }}
-        viewport={{ once: true, amount: 0.15 }}
-        transition={{ duration: 0.65, ease: [0.16, 1, 0.3, 1] }}
-        className="w-full h-full will-change-transform"
+      <div
+        className={`w-full h-full banner-reveal ${visible ? 'is-visible' : ''}`}
       >
-        <motion.img
+        <img
+          ref={imgRef}
           src={image}
           alt={alt}
           loading="lazy"
           decoding="async"
           referrerPolicy="no-referrer"
-          style={prefersReducedMotion ? undefined : { y: parallaxY }}
-          className={`w-full h-full object-cover scale-[1.22] will-change-transform ${objectPosition}`}
+          className={`w-full h-full object-cover will-change-transform ${
+            gentleParallax ? 'scale-[1.08]' : 'scale-[1.22]'
+          } ${objectPosition}`}
         />
-      </motion.div>
+      </div>
 
       <div
         aria-hidden="true"

@@ -1,12 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
-import { AnimatePresence, motion } from 'motion/react';
-import { Menu, Minus, Pause, Play, Plus, Volume2, VolumeX, X } from 'lucide-react';
+import { Menu, Minus, Plus, X } from 'lucide-react';
 import { BRAND_COPY, BRAND_IMAGES } from '../config/brand';
 import {
-  EXPEDITION_SPECS,
   EXPERIENCE_PILLARS,
   FAQ_ITEMS,
-  ITINERARY_STAGES,
   UPCOMING_EXPEDITIONS,
 } from '../config/expeditions';
 import { INSTAGRAM_HANDLE, INSTAGRAM_URL, MEDIA_ASSETS } from '../config/media';
@@ -40,26 +37,13 @@ export function ProposalEditorialBW({
   const [scrolled, setScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [heroReady, setHeroReady] = useState(false);
+  const [shouldLoadHeroVideo, setShouldLoadHeroVideo] = useState(false);
   const [selectedDestination, setSelectedDestination] =
     useState<Destination2027>('Mar Rojo');
   const [focusTrigger, setFocusTrigger] = useState(0);
   const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(0);
 
-  // Capsule reels state (single active reel on mobile to save bandwidth/battery)
-  const [isReelsNearViewport, setIsReelsNearViewport] = useState(false);
-  const [activeMobileReel, setActiveMobileReel] = useState(0);
-  const [pausedReels, setPausedReels] = useState<Record<number, boolean>>({});
-  const [mutedReels, setMutedReels] = useState<Record<number, boolean>>({
-    0: true,
-    1: true,
-    2: true,
-  });
-  const [readyReels, setReadyReels] = useState<Record<number, boolean>>({});
-
   const heroVideoRef = useRef<HTMLVideoElement>(null);
-  const reelsSectionRef = useRef<HTMLElement>(null);
-  const reelTrackRef = useRef<HTMLDivElement>(null);
-  const reelVideoRefs = useRef<Array<HTMLVideoElement | null>>([]);
 
   useEffect(() => {
     const handleScroll = () => setScrolled(window.scrollY > 40);
@@ -77,6 +61,34 @@ export function ProposalEditorialBW({
   }, []);
 
   useEffect(() => {
+    const prefersReduced =
+      typeof window !== 'undefined' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReduced) return;
+
+    const connection = (
+      navigator as Navigator & { connection?: { saveData?: boolean } }
+    ).connection;
+    if (connection?.saveData) return;
+
+    let cancelled = false;
+    let cleanupTimer = () => {};
+    const rafId = window.requestAnimationFrame(() => {
+      const timer = window.setTimeout(() => {
+        if (!cancelled) setShouldLoadHeroVideo(true);
+      }, 120);
+      cleanupTimer = () => window.clearTimeout(timer);
+    });
+
+    return () => {
+      cancelled = true;
+      window.cancelAnimationFrame(rafId);
+      cleanupTimer();
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!shouldLoadHeroVideo) return;
     const video = heroVideoRef.current;
     if (!video) return;
     const { startTime, endTime, isTrimmedStream } = MEDIA_ASSETS.heroVideo;
@@ -112,54 +124,7 @@ export function ProposalEditorialBW({
       video.removeEventListener('loadedmetadata', startPlayback);
       video.removeEventListener('timeupdate', handleTimeUpdate);
     };
-  }, []);
-
-  useEffect(() => {
-    const sectionEl = reelsSectionRef.current;
-    if (!sectionEl) return;
-
-    if (typeof IntersectionObserver === 'undefined') {
-      setIsReelsNearViewport(true);
-      return;
-    }
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (entries.some((entry) => entry.isIntersecting)) {
-          setIsReelsNearViewport(true);
-          observer.disconnect();
-        }
-      },
-      { rootMargin: '400px 0px' }
-    );
-
-    observer.observe(sectionEl);
-    return () => observer.disconnect();
-  }, []);
-
-  useEffect(() => {
-    if (!isReelsNearViewport) return;
-
-    const syncPlayback = () => {
-      const isMobile = typeof window !== 'undefined' && window.innerWidth < 768;
-      reelVideoRefs.current.forEach((video, idx) => {
-        if (!video) return;
-        video.muted = mutedReels[idx] ?? true;
-        const shouldPauseOnMobile = isMobile && idx !== activeMobileReel;
-        const isUserPaused = Boolean(pausedReels[idx]);
-
-        if (shouldPauseOnMobile || isUserPaused) {
-          video.pause();
-        } else {
-          video.play().catch(() => {});
-        }
-      });
-    };
-
-    syncPlayback();
-    window.addEventListener('resize', syncPlayback);
-    return () => window.removeEventListener('resize', syncPlayback);
-  }, [activeMobileReel, isReelsNearViewport, mutedReels, pausedReels]);
+  }, [shouldLoadHeroVideo]);
 
   const scrollToSection = (id: string) => {
     setMobileMenuOpen(false);
@@ -170,47 +135,6 @@ export function ProposalEditorialBW({
     if (destination) setSelectedDestination(destination);
     scrollToSection('inscripcion');
     setFocusTrigger((prev) => prev + 1);
-  };
-
-  const handleReelTrackScroll = () => {
-    const track = reelTrackRef.current;
-    if (!track || track.clientWidth === 0) return;
-    const nextIdx = Math.round(track.scrollLeft / track.clientWidth);
-    if (
-      nextIdx !== activeMobileReel &&
-      nextIdx >= 0 &&
-      nextIdx < MEDIA_ASSETS.reels.length
-    ) {
-      setActiveMobileReel(nextIdx);
-    }
-  };
-
-  const scrollToReel = (index: number) => {
-    const clamped = Math.max(0, Math.min(MEDIA_ASSETS.reels.length - 1, index));
-    const track = reelTrackRef.current;
-    if (track) {
-      track.scrollTo({
-        left: clamped * track.clientWidth,
-        behavior: 'smooth',
-      });
-    }
-    setActiveMobileReel(clamped);
-  };
-
-  const toggleReelPlay = (idx: number) => {
-    const video = reelVideoRefs.current[idx];
-    if (!video) return;
-    if (video.paused) {
-      video.play().catch(() => {});
-      setPausedReels((prev) => ({ ...prev, [idx]: false }));
-    } else {
-      video.pause();
-      setPausedReels((prev) => ({ ...prev, [idx]: true }));
-    }
-  };
-
-  const toggleReelMute = (idx: number) => {
-    setMutedReels((prev) => ({ ...prev, [idx]: !(prev[idx] ?? true) }));
   };
 
   return (
@@ -299,53 +223,51 @@ export function ProposalEditorialBW({
           </div>
         </div>
 
-        <AnimatePresence>
-          {mobileMenuOpen && (
-            <motion.div
-              initial={{ opacity: 0, height: 0 }}
-              animate={{ opacity: 1, height: 'auto' }}
-              exit={{ opacity: 0, height: 0 }}
-              transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
-              className="lg:hidden overflow-hidden bg-[#FFFFFF] border-b border-black/10"
+        <div
+          data-open={mobileMenuOpen}
+          aria-hidden={!mobileMenuOpen}
+          className="lg:hidden collapse-panel bg-[#FFFFFF] border-b border-black/10"
+        >
+          <div className="collapse-inner">
+            <nav
+              aria-label="Navegación móvil"
+              className="px-6 py-4 flex flex-col divide-y divide-black/[0.08]"
             >
-              <nav
-                aria-label="Navegación móvil"
-                className="px-6 py-4 flex flex-col divide-y divide-black/[0.08]"
-              >
-                {NAV_LINKS.map((link) => (
-                  <button
-                    key={link.href}
-                    type="button"
-                    onClick={() => scrollToSection(link.href.replace('#', ''))}
-                    className="py-3.5 text-left text-xs font-medium uppercase tracking-[0.16em] text-[#0A0A0A] hover:opacity-65 transition-opacity cursor-pointer"
-                  >
-                    {link.label}
-                  </button>
-                ))}
-
-                <a
-                  href={INSTAGRAM_URL}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  onClick={() => setMobileMenuOpen(false)}
-                  className="py-3.5 inline-flex items-center justify-between text-xs font-medium uppercase tracking-[0.16em] text-[#0A0A0A] hover:opacity-65 transition-opacity"
+              {NAV_LINKS.map((link) => (
+                <button
+                  key={link.href}
+                  type="button"
+                  tabIndex={mobileMenuOpen ? 0 : -1}
+                  onClick={() => scrollToSection(link.href.replace('#', ''))}
+                  className="py-3.5 text-left text-xs font-medium uppercase tracking-[0.16em] text-[#0A0A0A] hover:opacity-65 transition-opacity cursor-pointer"
                 >
-                  <span>Instagram</span>
-                  <InstagramIcon className="w-4 h-4" />
-                </a>
+                  {link.label}
+                </button>
+              ))}
 
-                <ThemeToggle
-                  theme={theme}
-                  onToggle={() => {
-                    onToggleTheme();
-                    setMobileMenuOpen(false);
-                  }}
-                  variant="menu-row"
-                />
-              </nav>
-            </motion.div>
-          )}
-        </AnimatePresence>
+              <a
+                href={INSTAGRAM_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                tabIndex={mobileMenuOpen ? 0 : -1}
+                onClick={() => setMobileMenuOpen(false)}
+                className="py-3.5 inline-flex items-center justify-between text-xs font-medium uppercase tracking-[0.16em] text-[#0A0A0A] hover:opacity-65 transition-opacity"
+              >
+                <span>Instagram</span>
+                <InstagramIcon className="w-4 h-4" />
+              </a>
+
+              <ThemeToggle
+                theme={theme}
+                onToggle={() => {
+                  onToggleTheme();
+                  setMobileMenuOpen(false);
+                }}
+                variant="menu-row"
+              />
+            </nav>
+          </div>
+        </div>
       </header>
 
       <main>
@@ -365,13 +287,13 @@ export function ProposalEditorialBW({
             />
             <video
               ref={heroVideoRef}
-              src={MEDIA_ASSETS.heroVideo.src}
+              src={shouldLoadHeroVideo ? MEDIA_ASSETS.heroVideo.src : undefined}
               poster={MEDIA_ASSETS.heroVideo.poster}
-              autoPlay
+              autoPlay={shouldLoadHeroVideo}
               muted
               loop
               playsInline
-              preload="metadata"
+              preload={shouldLoadHeroVideo ? 'metadata' : 'none'}
               onLoadedData={() => setHeroReady(true)}
               onPlaying={() => setHeroReady(true)}
               aria-hidden="true"
@@ -393,9 +315,6 @@ export function ProposalEditorialBW({
 
           <div className="relative z-10 w-full max-w-[1360px] mx-auto px-6 sm:px-8 pb-12 sm:pb-16 lg:pb-20 pt-16 sm:pt-24">
             <div className="max-w-3xl">
-              <p className="font-mono uppercase tracking-[0.18em] text-[11px] sm:text-xs text-white/75 mb-4 sm:mb-5">
-                EX-01 · MAR ROJO · COMUNIDAD DE BUCEO
-              </p>
               <h1 className="kbana-type text-white text-[clamp(2.25rem,6.2vw,5rem)] leading-[0.98] [text-wrap:balance] mb-5 sm:mb-6">
                 {BRAND_COPY.heroHeadline}
               </h1>
@@ -417,7 +336,7 @@ export function ProposalEditorialBW({
                   onClick={() => scrollToSection('expediciones')}
                   className="inline-flex items-center justify-center sm:justify-start gap-2 text-xs sm:text-sm font-medium uppercase tracking-[0.14em] text-white/85 hover:text-white underline underline-offset-8 decoration-white/40 hover:decoration-white transition-colors py-2 cursor-pointer"
                 >
-                  <span>Ver Ex-01 y Manifiesto ↓</span>
+                  <span>Ver próximas expediciones ↓</span>
                 </button>
               </div>
             </div>
@@ -426,7 +345,7 @@ export function ProposalEditorialBW({
 
         {/* Manifesto */}
         <section
-          id="expediciones"
+          id="quienes-somos"
           className="scroll-mt-16 bg-[#FFFFFF] text-[#0A0A0A]"
         >
           <div className="max-w-[1360px] mx-auto px-6 py-10 sm:px-8 sm:py-18 lg:py-22">
@@ -456,256 +375,11 @@ export function ProposalEditorialBW({
               </div>
             </div>
           </div>
-
-          <EditorialBanner
-            image={BRAND_IMAGES.alpineClouds}
-            alt="Cumbre alpina entre nubes — KBANA Expeditions"
-            objectPosition="object-center"
-          />
-
-          {/* Ex-01 Mar Rojo */}
-          <div className="max-w-[1360px] mx-auto px-6 py-10 sm:px-8 sm:py-18 lg:py-22">
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-16 items-end pb-8 sm:pb-12 border-b border-black/12">
-              <div className="lg:col-span-7 min-w-0 space-y-3 sm:space-y-4">
-                <p className="font-mono uppercase tracking-[0.16em] text-xs text-[#636360]">
-                  Bitácora · Expedición Inaugural
-                </p>
-                <h2 className="kbana-type text-[#0A0A0A] text-[clamp(1.9rem,4vw,3.4rem)] leading-[1.04] [text-wrap:balance]">
-                  Ex-01 · Mar Rojo
-                </h2>
-                <p className="kbana-script text-xl sm:text-2xl text-[#636360]">
-                  Delfines, pecios históricos y azul infinito
-                </p>
-              </div>
-
-              <div className="lg:col-span-5 min-w-0 space-y-5">
-                <p className="text-sm sm:text-base text-[#525252] leading-relaxed">
-                  Nuestra primera expedición dejó tierra firme para explorar paredes verticales, delfines en libertad y el mítico SS Thistlegorm en una semana intensa de vida a bordo.
-                </p>
-                <button
-                  type="button"
-                  onClick={() => scrollToRegistration('Mar Rojo')}
-                  className="group w-full sm:w-auto inline-flex items-center justify-center gap-2.5 bg-[#0A0A0A] hover:bg-[#262626] text-[#FFFFFF] text-xs sm:text-sm font-semibold uppercase tracking-[0.14em] px-7 py-3.5 transition-colors cursor-pointer"
-                >
-                  <span>Sumarme a la próxima</span>
-                  <MinimalArrow />
-                </button>
-              </div>
-            </div>
-
-            <div className="grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 lg:divide-x divide-black/10 border-b border-black/12">
-              {EXPEDITION_SPECS.map((spec) => (
-                <div key={spec.label} className="py-5 sm:py-6 px-0 lg:px-6 first:lg:pl-0 last:lg:pr-0">
-                  <p className="font-mono uppercase tracking-[0.16em] text-[11px] text-[#636360] mb-1.5">
-                    {spec.label}
-                  </p>
-                  <p className="font-body text-sm sm:text-base font-medium text-[#0A0A0A]">
-                    {spec.value}
-                  </p>
-                </div>
-              ))}
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-black/10 border-b border-black/12">
-              {ITINERARY_STAGES.map((stage) => (
-                <div key={stage.index} className="py-7 sm:py-10 md:px-7 first:md:pl-0 last:md:pr-0 space-y-3">
-                  <div className="flex items-center justify-between gap-3 font-mono text-[11px] uppercase tracking-[0.14em] text-[#636360]">
-                    <span className="tabular-nums">{stage.index}</span>
-                    <span>{stage.location}</span>
-                  </div>
-                  <h3 className="kbana-type text-base sm:text-lg text-[#0A0A0A] leading-snug">
-                    {stage.title}
-                  </h3>
-                  <p className="text-sm text-[#525252] leading-relaxed">
-                    {stage.description}
-                  </p>
-                </div>
-              ))}
-            </div>
-          </div>
         </section>
 
-        <EditorialBanner
-          image={BRAND_IMAGES.snowboardPeak}
-          alt="Snowboarder en cumbre nevada — KBANA Expeditions"
-          objectPosition="object-[50%_22%]"
-        />
-
-        {/* Experience Section + 9:16 Reels */}
+        {/* Upcoming Expeditions (Ex-02 & Ex-03) */}
         <section
-          ref={reelsSectionRef}
-          id="experiencia"
-          className="scroll-mt-16 bg-[#F6F6F3] border-t border-black/10 px-6 py-10 sm:px-8 sm:py-18 lg:py-22"
-        >
-          <div className="max-w-[1360px] mx-auto space-y-10 sm:space-y-14">
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-16 items-end">
-              <div className="lg:col-span-6 space-y-3">
-                <p className="font-mono uppercase tracking-[0.16em] text-xs text-[#636360]">
-                  La experiencia KBANA · Cápsulas
-                </p>
-                <h2 className="kbana-type text-[#0A0A0A] text-[clamp(1.65rem,3.4vw,2.75rem)] leading-[1.08] [text-wrap:balance]">
-                  Buceo real, ritmo de barco y cero fricción logística.
-                </h2>
-              </div>
-              <div className="lg:col-span-6">
-                <p className="kbana-script text-xl sm:text-2xl text-[#636360]">
-                  Salir · Explorar · Competir · Bailar · Conocer gente
-                </p>
-              </div>
-            </div>
-
-            {/* Reels Track: horizontal snap on mobile, 3-column grid on md+ */}
-            <div>
-              <div className="flex md:hidden items-center justify-between pb-2.5 font-mono uppercase tracking-widest text-[11px] text-[#636360]">
-                <span>DESLIZÁ</span>
-                <span className="tabular-nums">
-                  0{activeMobileReel + 1} / 0{MEDIA_ASSETS.reels.length}
-                </span>
-              </div>
-
-              <div
-                ref={reelTrackRef}
-                onScroll={handleReelTrackScroll}
-                className="flex md:grid md:grid-cols-3 gap-4 sm:gap-6 overflow-x-auto md:overflow-visible snap-x snap-mandatory [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-              >
-                {MEDIA_ASSETS.reels.map((reel, idx) => {
-                  const shouldAttachSrc =
-                    isReelsNearViewport &&
-                    (idx === activeMobileReel ||
-                      typeof window === 'undefined' ||
-                      window.innerWidth >= 768 ||
-                      Boolean(readyReels[idx]));
-                  const isPaused = Boolean(pausedReels[idx]);
-                  const isMuted = mutedReels[idx] ?? true;
-
-                  return (
-                    <div
-                      key={reel.id}
-                      className="relative w-full shrink-0 snap-center aspect-[9/16] bg-[#0A0A0A] overflow-hidden"
-                    >
-                      <img
-                        src={reel.poster}
-                        alt=""
-                        aria-hidden="true"
-                        loading="lazy"
-                        decoding="async"
-                        className="absolute inset-0 w-full h-full object-cover"
-                      />
-                      <video
-                        ref={(el) => {
-                          reelVideoRefs.current[idx] = el;
-                        }}
-                        src={shouldAttachSrc ? reel.src : undefined}
-                        poster={reel.poster}
-                        autoPlay={isReelsNearViewport}
-                        loop
-                        muted={isMuted}
-                        playsInline
-                        preload={shouldAttachSrc ? 'metadata' : 'none'}
-                        onLoadedData={() =>
-                          setReadyReels((prev) =>
-                            prev[idx] ? prev : { ...prev, [idx]: true }
-                          )
-                        }
-                        onClick={() => toggleReelPlay(idx)}
-                        aria-label={reel.title}
-                        className={`relative z-[1] w-full h-full object-cover cursor-pointer transition-opacity duration-300 ${
-                          readyReels[idx] ? 'opacity-100' : 'opacity-0'
-                        }`}
-                      />
-
-                      <div className="absolute top-3.5 right-3.5 z-10 flex items-center gap-2">
-                        <button
-                          type="button"
-                          onClick={() => toggleReelPlay(idx)}
-                          aria-label={isPaused ? 'Reproducir video' : 'Pausar video'}
-                          className="w-10 h-10 bg-black/65 backdrop-blur-sm border border-white/25 text-white flex items-center justify-center hover:bg-white hover:text-black transition-colors cursor-pointer"
-                        >
-                          {isPaused ? (
-                            <Play className="w-4 h-4" />
-                          ) : (
-                            <Pause className="w-4 h-4" />
-                          )}
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => toggleReelMute(idx)}
-                          aria-label={isMuted ? 'Activar sonido' : 'Silenciar video'}
-                          className="w-10 h-10 bg-black/65 backdrop-blur-sm border border-white/25 text-white flex items-center justify-center hover:bg-white hover:text-black transition-colors cursor-pointer"
-                        >
-                          {isMuted ? (
-                            <VolumeX className="w-4 h-4" />
-                          ) : (
-                            <Volume2 className="w-4 h-4" />
-                          )}
-                        </button>
-                      </div>
-
-                      <div
-                        aria-hidden="true"
-                        className="absolute inset-x-0 bottom-0 z-[2] h-36 bg-gradient-to-t from-black/85 via-black/30 to-transparent pointer-events-none"
-                      />
-                      <div className="absolute bottom-0 inset-x-0 z-[3] p-5 pointer-events-none">
-                        <p className="font-mono uppercase tracking-widest text-[11px] text-white/75 mb-1">
-                          {reel.shortLabel}
-                        </p>
-                        <p className="text-sm text-white leading-snug">{reel.caption}</p>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-
-              <div className="flex md:hidden items-center justify-center gap-2 pt-3">
-                {MEDIA_ASSETS.reels.map((reel, idx) => (
-                  <button
-                    key={reel.id}
-                    type="button"
-                    aria-label={`Ir a ${reel.title}`}
-                    onClick={() => scrollToReel(idx)}
-                    className="py-2 px-1 cursor-pointer"
-                  >
-                    <span
-                      className={`block h-[2px] transition-all duration-200 ${
-                        idx === activeMobileReel ? 'w-7 bg-[#0A0A0A]' : 'w-3.5 bg-black/25'
-                      }`}
-                    />
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            {/* 3 Pillars */}
-            <div className="grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-black/10 border-t border-b border-black/12">
-              {EXPERIENCE_PILLARS.map((pillar) => (
-                <div
-                  key={pillar.number}
-                  className="py-6 sm:py-8 md:px-7 first:md:pl-0 last:md:pr-0 space-y-2.5"
-                >
-                  <p className="font-mono uppercase tracking-[0.15em] text-xs text-[#636360] tabular-nums">
-                    Pilar {pillar.number}
-                  </p>
-                  <h3 className="kbana-type text-base sm:text-lg leading-[1.2] text-[#0A0A0A]">
-                    {pillar.title}
-                  </h3>
-                  <p className="text-sm text-[#525252] leading-relaxed">
-                    {pillar.description}
-                  </p>
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        <EditorialBanner
-          image={BRAND_IMAGES.desertDunes}
-          alt="Explorando dunas al atardecer — KBANA Expeditions"
-          objectPosition="object-[50%_40%]"
-        />
-
-        {/* Upcoming Destinations + Community */}
-        <section
-          id="comunidad"
+          id="expediciones"
           className="scroll-mt-16 bg-[#FFFFFF] text-[#0A0A0A] border-t border-black/10"
         >
           <div className="max-w-[1360px] mx-auto px-6 py-10 sm:px-8 sm:py-18 lg:py-22">
@@ -723,7 +397,7 @@ export function ProposalEditorialBW({
               </p>
             </div>
 
-            <div className="grid grid-cols-1 lg:grid-cols-2 divide-y lg:divide-y-0 lg:divide-x divide-black/10 border-b border-black/12">
+            <div className="grid grid-cols-1 lg:grid-cols-2 divide-y lg:divide-y-0 lg:divide-x divide-black/10">
               {UPCOMING_EXPEDITIONS.map((expedition) => (
                 <article
                   key={expedition.code}
@@ -775,40 +449,102 @@ export function ProposalEditorialBW({
               ))}
             </div>
           </div>
+        </section>
 
-          <div className="border-t border-black/10 bg-[#F6F6F3]">
-            <div className="max-w-[1360px] mx-auto px-6 py-12 sm:px-8 sm:py-18">
-              <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-8">
-                <div className="space-y-3 max-w-2xl">
-                  <p className="font-mono uppercase tracking-[0.16em] text-xs text-[#636360]">
-                    Comunidad · {INSTAGRAM_HANDLE}
-                  </p>
-                  <h2 className="kbana-type text-[#0A0A0A] text-[clamp(1.6rem,3.4vw,2.65rem)] leading-[1.08] [text-wrap:balance]">
-                    Seguí el diario de a bordo en tiempo real.
-                  </h2>
-                  <p className="text-sm sm:text-base text-[#525252] leading-relaxed">
-                    Crónicas de viaje, videos bajo el agua y adelantos de las próximas rutas antes de abrir la lista pública.
-                  </p>
-                </div>
+        {/* Ex-01 Mar Rojo Logbook */}
+        <section
+          id="ex-01"
+          className="scroll-mt-16 bg-[#FFFFFF] text-[#0A0A0A]"
+        >
+          <EditorialBanner
+            image={BRAND_IMAGES.dolphinBanner}
+            alt="Delfín nadando bajo el agua en el Mar Rojo — KBANA Expeditions"
+            objectPosition="object-[50%_42%]"
+            heightClass="h-[240px] sm:h-[360px] lg:h-[440px]"
+            gentleParallax
+          />
 
-                <div className="flex flex-col sm:flex-row sm:items-center gap-4 shrink-0">
-                  <a
-                    href={INSTAGRAM_URL}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 border border-black/25 hover:border-[#0A0A0A] hover:bg-[#0A0A0A] hover:text-[#FFFFFF] text-[#0A0A0A] text-xs font-semibold uppercase tracking-[0.14em] px-7 py-4 transition-colors whitespace-nowrap"
-                  >
-                    <span>Seguí a {INSTAGRAM_HANDLE}</span>
-                    <InstagramIcon className="w-4 h-4 shrink-0" />
-                  </a>
+          <div className="max-w-[1360px] mx-auto px-6 py-10 sm:px-8 sm:py-18 lg:py-22">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-16 items-start">
+              <div className="lg:col-span-6 min-w-0 space-y-3 sm:space-y-4">
+                <p className="font-mono uppercase tracking-[0.16em] text-xs text-[#636360]">
+                  Bitácora · Expedición Inaugural
+                </p>
+                <h2 className="kbana-type text-[#0A0A0A] text-[clamp(1.9rem,4vw,3.4rem)] leading-[1.04] [text-wrap:balance]">
+                  Ex-01 · Mar Rojo
+                </h2>
+                <p className="kbana-script text-xl sm:text-2xl text-[#636360]">
+                  Delfines, pecios históricos y azul infinito
+                </p>
+              </div>
+
+              <div className="lg:col-span-6 min-w-0 space-y-4">
+                <p className="text-sm sm:text-base text-[#525252] leading-relaxed">
+                  Nuestra primera expedición no podía haber empezado mejor. Dejamos tierra firme para adentrarnos en el corazón del Mar Rojo, entre paredes verticales cubiertas de coral, encuentros con delfines en libertad y pecios históricos que esconden décadas de historia bajo aguas con más de 30 metros de visibilidad.
+                </p>
+                <p className="text-sm sm:text-base text-[#262626] leading-relaxed">
+                  Siete días explorando un auténtico paraíso submarino, compartiendo aventuras y creando recuerdos difíciles de superar.
+                </p>
+                <p className="kbana-script text-xl sm:text-2xl text-[#525252] pt-1">
+                  La primera de muchas.
+                </p>
+                <div className="pt-2">
                   <button
                     type="button"
-                    onClick={() => scrollToRegistration()}
-                    className="inline-flex items-center justify-center sm:justify-start gap-2 text-xs font-medium uppercase tracking-[0.14em] text-[#525252] hover:text-[#0A0A0A] underline underline-offset-8 decoration-black/25 hover:decoration-black transition-colors py-2 cursor-pointer whitespace-nowrap"
+                    onClick={() => scrollToRegistration('Mar Rojo')}
+                    className="group w-full sm:w-auto inline-flex items-center justify-center gap-2.5 bg-[#0A0A0A] hover:bg-[#262626] text-[#FFFFFF] text-xs sm:text-sm font-semibold uppercase tracking-[0.14em] px-7 py-3.5 transition-colors cursor-pointer"
                   >
-                    <span>Preinscripción directa ↓</span>
+                    <span>¡Me apunto a la próxima!</span>
+                    <MinimalArrow />
                   </button>
                 </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <EditorialBanner
+          image={BRAND_IMAGES.snowboardPeak}
+          alt="Snowboarder en cumbre nevada — KBANA Expeditions"
+          objectPosition="object-[50%_22%]"
+        />
+
+        {/* Community */}
+        <section
+          id="comunidad"
+          className="scroll-mt-16 border-t border-black/10 bg-[#F6F6F3] text-[#0A0A0A]"
+        >
+          <div className="max-w-[1360px] mx-auto px-6 py-12 sm:px-8 sm:py-18">
+            <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-8">
+              <div className="space-y-3 max-w-2xl">
+                <p className="font-mono uppercase tracking-[0.16em] text-xs text-[#636360]">
+                  Comunidad · {INSTAGRAM_HANDLE}
+                </p>
+                <h2 className="kbana-type text-[#0A0A0A] text-[clamp(1.6rem,3.4vw,2.65rem)] leading-[1.08] [text-wrap:balance]">
+                  Seguí el diario de a bordo en tiempo real.
+                </h2>
+                <p className="text-sm sm:text-base text-[#525252] leading-relaxed">
+                  Crónicas de viaje, videos bajo el agua y adelantos de las próximas rutas antes de abrir la lista pública.
+                </p>
+              </div>
+
+              <div className="flex flex-col sm:flex-row sm:items-center gap-4 shrink-0">
+                <a
+                  href={INSTAGRAM_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 border border-black/25 hover:border-[#0A0A0A] hover:bg-[#0A0A0A] hover:text-[#FFFFFF] text-[#0A0A0A] text-xs font-semibold uppercase tracking-[0.14em] px-7 py-4 transition-colors whitespace-nowrap"
+                >
+                  <span>Seguí a {INSTAGRAM_HANDLE}</span>
+                  <InstagramIcon className="w-4 h-4 shrink-0" />
+                </a>
+                <button
+                  type="button"
+                  onClick={() => scrollToRegistration()}
+                  className="inline-flex items-center justify-center sm:justify-start gap-2 text-xs font-medium uppercase tracking-[0.14em] text-[#525252] hover:text-[#0A0A0A] underline underline-offset-8 decoration-black/25 hover:decoration-black transition-colors py-2 cursor-pointer whitespace-nowrap"
+                >
+                  <span>Preinscripción directa ↓</span>
+                </button>
               </div>
             </div>
           </div>
@@ -861,21 +597,17 @@ export function ProposalEditorialBW({
                         </span>
                       </button>
 
-                      <AnimatePresence initial={false}>
-                        {isOpen && (
-                          <motion.div
-                            initial={{ height: 0, opacity: 0 }}
-                            animate={{ height: 'auto', opacity: 1 }}
-                            exit={{ height: 0, opacity: 0 }}
-                            transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
-                            className="overflow-hidden"
-                          >
-                            <div className="pb-5 sm:pb-7 pl-7 sm:pl-11 pr-2 sm:pr-6 text-sm sm:text-base text-[#525252] leading-relaxed">
-                              {item.answer}
-                            </div>
-                          </motion.div>
-                        )}
-                      </AnimatePresence>
+                      <div
+                        data-open={isOpen}
+                        aria-hidden={!isOpen}
+                        className="collapse-panel"
+                      >
+                        <div className="collapse-inner">
+                          <div className="pb-5 sm:pb-7 pl-7 sm:pl-11 pr-2 sm:pr-6 text-sm sm:text-base text-[#525252] leading-relaxed">
+                            {item.answer}
+                          </div>
+                        </div>
+                      </div>
                     </div>
                   );
                 })}
@@ -889,6 +621,56 @@ export function ProposalEditorialBW({
           focusTrigger={focusTrigger}
           theme="light"
         />
+
+        <EditorialBanner
+          image={BRAND_IMAGES.desertDunes}
+          alt="Explorando dunas al atardecer — KBANA Expeditions"
+          objectPosition="object-[50%_40%]"
+        />
+
+        {/* Experience Section */}
+        <section
+          id="experiencia"
+          className="scroll-mt-16 bg-[#F6F6F3] border-t border-black/10 px-6 py-10 sm:px-8 sm:py-18 lg:py-22"
+        >
+          <div className="max-w-[1360px] mx-auto space-y-10 sm:space-y-14">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-16 items-end">
+              <div className="lg:col-span-7 space-y-3">
+                <p className="font-mono uppercase tracking-[0.16em] text-xs text-[#636360]">
+                  La experiencia KBANA · Cómo viajamos
+                </p>
+                <h2 className="kbana-type text-[#0A0A0A] text-[clamp(1.65rem,3.4vw,2.75rem)] leading-[1.08] [text-wrap:balance]">
+                  Buceo real, ritmo de barco y cero fricción logística.
+                </h2>
+              </div>
+              <div className="lg:col-span-5">
+                <p className="kbana-script text-xl sm:text-2xl text-[#636360]">
+                  Salir · Explorar · Competir · Bailar · Conocer gente
+                </p>
+              </div>
+            </div>
+
+            {/* 3 Pillars */}
+            <div className="grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-black/10 border-t border-b border-black/12">
+              {EXPERIENCE_PILLARS.map((pillar) => (
+                <div
+                  key={pillar.number}
+                  className="py-6 sm:py-8 md:px-7 first:md:pl-0 last:md:pr-0 space-y-2.5"
+                >
+                  <p className="font-mono uppercase tracking-[0.15em] text-xs text-[#636360] tabular-nums">
+                    Pilar {pillar.number}
+                  </p>
+                  <h3 className="kbana-type text-base sm:text-lg leading-[1.2] text-[#0A0A0A]">
+                    {pillar.title}
+                  </h3>
+                  <p className="text-sm text-[#525252] leading-relaxed">
+                    {pillar.description}
+                  </p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
       </main>
 
       {/* High-contrast dark footer */}

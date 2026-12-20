@@ -1,12 +1,14 @@
 import { lazy, Suspense, useEffect, useState } from 'react';
-import { MotionConfig } from 'motion/react';
 import { BRAND_IMAGES } from './config/brand';
 import { Navbar } from './components/Navbar';
 import { HeroSection } from './components/HeroSection';
-import { FeaturedExpedition } from './components/FeaturedExpedition';
+import { AboutManifesto, FeaturedExpedition } from './components/FeaturedExpedition';
 import { EditorialBanner } from './components/EditorialBanner';
 import { ExperienceSection } from './components/ExperienceSection';
-import { UpcomingDestinations } from './components/UpcomingDestinations';
+import {
+  CommunityBand,
+  UpcomingExpeditionsBlock,
+} from './components/UpcomingDestinations';
 import { FaqSection } from './components/FaqSection';
 import {
   RegistrationSection,
@@ -82,17 +84,14 @@ export function App() {
 
   if (themeMode === 'light') {
     return (
-      <MotionConfig reducedMotion="user">
-        <Suspense fallback={<div className="min-h-screen bg-[#FFFFFF]" />}>
-          <ProposalEditorialBW theme={themeMode} onToggleTheme={toggleTheme} />
-        </Suspense>
-      </MotionConfig>
+      <Suspense fallback={<div className="min-h-screen bg-[#FFFFFF]" />}>
+        <ProposalEditorialBW theme={themeMode} onToggleTheme={toggleTheme} />
+      </Suspense>
     );
   }
 
   return (
-    <MotionConfig reducedMotion="user">
-      <div className="min-h-screen bg-[#000000] text-[#F4F4F0] selection:bg-[#F4F4F0] selection:text-[#000000]">
+    <div className="min-h-screen bg-[#000000] text-[#F4F4F0] selection:bg-[#F4F4F0] selection:text-[#000000]">
         <Navbar
           onNavigate={scrollToSection}
           theme={themeMode}
@@ -105,6 +104,12 @@ export function App() {
             onExploreClick={() => scrollToSection('expediciones')}
           />
 
+          <AboutManifesto />
+
+          <UpcomingExpeditionsBlock
+            onSelectDestination={(dest) => scrollToRegistration(dest)}
+          />
+
           <FeaturedExpedition
             onRegisterClick={() => scrollToRegistration('Mar Rojo')}
           />
@@ -115,18 +120,7 @@ export function App() {
             objectPosition="object-[50%_22%]"
           />
 
-          <ExperienceSection />
-
-          <EditorialBanner
-            image={BRAND_IMAGES.desertDunes}
-            alt="Explorando dunas al atardecer — KBANA Expeditions"
-            objectPosition="object-[50%_40%]"
-          />
-
-          <UpcomingDestinations
-            onSelectDestination={(dest) => scrollToRegistration(dest)}
-            onRegisterClick={() => scrollToRegistration()}
-          />
+          <CommunityBand onRegisterClick={() => scrollToRegistration()} />
 
           <FaqSection />
 
@@ -135,11 +129,18 @@ export function App() {
             focusTrigger={focusTrigger}
             theme="dark"
           />
+
+          <EditorialBanner
+            image={BRAND_IMAGES.desertDunes}
+            alt="Explorando dunas al atardecer — KBANA Expeditions"
+            objectPosition="object-[50%_40%]"
+          />
+
+          <ExperienceSection />
         </main>
 
-        <Footer onNavigate={scrollToSection} />
-      </div>
-    </MotionConfig>
+      <Footer onNavigate={scrollToSection} />
+    </div>
   );
 }
 

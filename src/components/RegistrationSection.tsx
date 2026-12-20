@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { AnimatePresence, motion } from 'motion/react';
 import { Loader2, X } from 'lucide-react';
 import { MinimalArrow } from './MinimalArrow';
+import { Reveal } from './Reveal';
 
 export type ContactChannel = 'WhatsApp' | 'Mail' | 'Instagram';
 export type Destination2027 = 'Mar Rojo' | 'Raja Ampat' | 'Puedo ir a los dos';
@@ -306,13 +306,7 @@ export function RegistrationSection({
       <span id="form" aria-hidden="true" className="absolute top-0 left-0" />
       <div className="max-w-[1360px] mx-auto">
         {/* Header */}
-        <motion.div
-          initial={{ opacity: 0, y: 16 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.15 }}
-          transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
-          className={`relative pb-6 sm:pb-10 border-b ${borderClass}`}
-        >
+        <Reveal className={`relative pb-6 sm:pb-10 border-b ${borderClass}`}>
           <div
             className={`flex flex-wrap items-center justify-between gap-2 sm:gap-3 font-mono uppercase tracking-[0.15em] text-[11px] sm:text-xs mb-4 sm:mb-6 ${mutedText}`}
           >
@@ -353,7 +347,7 @@ export function RegistrationSection({
               width: `${((isModalOpen ? 4 : completedSteps) / 4) * 100}%`,
             }}
           />
-        </motion.div>
+        </Reveal>
 
         {/* 2-Column Editorial Form Layout (Form first on mobile, sidebar below) */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-16 pt-6 sm:pt-12">
@@ -627,57 +621,45 @@ export function RegistrationSection({
       </div>
 
       {/* Confirmation Modal */}
-      <AnimatePresence>
-        {isModalOpen && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.2 }}
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="kbana-modal-title"
-            className="fixed inset-0 z-[70] flex items-center justify-center bg-black/80 backdrop-blur-md"
-            onClick={(e) => {
-              if (e.target === e.currentTarget) {
-                handleCloseAndReset();
-              }
-            }}
-          >
-            <motion.div
-              initial={{ opacity: 0, y: 16, scale: 0.98 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: 10, scale: 0.98 }}
-              transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
-              className="relative w-full max-w-lg mx-6 p-8 bg-[#0A0D12] border border-white/15 text-[#F4F4F0]"
+      {isModalOpen && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="kbana-modal-title"
+          className="modal-backdrop fixed inset-0 z-[70] flex items-center justify-center bg-black/80 backdrop-blur-md"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) {
+              handleCloseAndReset();
+            }
+          }}
+        >
+          <div className="modal-card relative w-full max-w-lg mx-6 p-8 bg-[#0A0D12] border border-white/15 text-[#F4F4F0]">
+            <button
+              type="button"
+              onClick={handleCloseAndReset}
+              aria-label="Cerrar confirmación y reiniciar formulario"
+              className="absolute top-6 right-6 w-9 h-9 flex items-center justify-center text-[#A3A39E] hover:text-white transition-colors cursor-pointer"
             >
-              <button
-                type="button"
-                onClick={handleCloseAndReset}
-                aria-label="Cerrar confirmación y reiniciar formulario"
-                className="absolute top-6 right-6 w-9 h-9 flex items-center justify-center text-[#A3A39E] hover:text-white transition-colors cursor-pointer"
-              >
-                <X className="w-5 h-5" />
-              </button>
+              <X className="w-5 h-5" />
+            </button>
 
-              <p className="font-mono uppercase tracking-[0.16em] text-xs text-[#A3A39E] pr-10 mb-5">
-                Solicitud recibida · KBANA
-              </p>
+            <p className="font-mono uppercase tracking-[0.16em] text-xs text-[#A3A39E] pr-10 mb-5">
+              Solicitud recibida · KBANA
+            </p>
 
-              <h3
-                id="kbana-modal-title"
-                className="kbana-type text-xl sm:text-2xl text-white leading-[1.15] mb-4"
-              >
-                ¡Listo! Ya estás en el radar.
-              </h3>
+            <h3
+              id="kbana-modal-title"
+              className="kbana-type text-xl sm:text-2xl text-white leading-[1.15] mb-4"
+            >
+              ¡Listo! Ya estás en el radar.
+            </h3>
 
-              <p className="text-sm sm:text-base text-[#F4F4F0]/80 leading-relaxed">
-                Recibimos tus datos. Te vamos a escribir con toda la info de las expediciones y los próximos pasos.
-              </p>
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+            <p className="text-sm sm:text-base text-[#F4F4F0]/80 leading-relaxed">
+              Recibimos tus datos. Te vamos a escribir con toda la info de las expediciones y los próximos pasos.
+            </p>
+          </div>
+        </div>
+      )}
     </section>
   );
 }

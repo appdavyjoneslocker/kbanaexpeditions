@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react';
-import { AnimatePresence, motion } from 'motion/react';
 import { Menu, X } from 'lucide-react';
 import { INSTAGRAM_URL } from '../config/media';
 import { KbanaLogo } from './KbanaLogo';
@@ -125,55 +124,53 @@ export function Navbar({
         </div>
       </div>
 
-      <AnimatePresence>
-        {mobileMenuOpen && (
-          <motion.div
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: 'auto' }}
-            exit={{ opacity: 0, height: 0 }}
-            transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
-            className="lg:hidden overflow-hidden bg-[#000000] border-b border-white/[0.12]"
+      <div
+        data-open={mobileMenuOpen}
+        aria-hidden={!mobileMenuOpen}
+        className="lg:hidden collapse-panel bg-[#000000] border-b border-white/[0.12]"
+      >
+        <div className="collapse-inner">
+          <nav
+            aria-label="Navegación móvil"
+            className="px-6 py-4 flex flex-col divide-y divide-white/[0.08]"
           >
-            <nav
-              aria-label="Navegación móvil"
-              className="px-6 py-4 flex flex-col divide-y divide-white/[0.08]"
-            >
-              {NAV_LINKS.map((link) => (
-                <button
-                  key={link.href}
-                  type="button"
-                  onClick={() => handleLinkClick(link.href)}
-                  className="py-3.5 text-left text-xs font-medium uppercase tracking-[0.16em] text-[#F4F4F0] hover:opacity-70 transition-opacity cursor-pointer"
-                >
-                  {link.label}
-                </button>
-              ))}
-
-              <a
-                href={INSTAGRAM_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                onClick={() => setMobileMenuOpen(false)}
-                className="py-3.5 inline-flex items-center justify-between text-xs font-medium uppercase tracking-[0.16em] text-[#F4F4F0] hover:opacity-70 transition-opacity"
+            {NAV_LINKS.map((link) => (
+              <button
+                key={link.href}
+                type="button"
+                tabIndex={mobileMenuOpen ? 0 : -1}
+                onClick={() => handleLinkClick(link.href)}
+                className="py-3.5 text-left text-xs font-medium uppercase tracking-[0.16em] text-[#F4F4F0] hover:opacity-70 transition-opacity cursor-pointer"
               >
-                <span>Instagram</span>
-                <InstagramIcon className="w-4 h-4" />
-              </a>
+                {link.label}
+              </button>
+            ))}
 
-              {onToggleTheme && (
-                <ThemeToggle
-                  theme={theme}
-                  onToggle={() => {
-                    onToggleTheme();
-                    setMobileMenuOpen(false);
-                  }}
-                  variant="menu-row"
-                />
-              )}
-            </nav>
-          </motion.div>
-        )}
-      </AnimatePresence>
+            <a
+              href={INSTAGRAM_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              tabIndex={mobileMenuOpen ? 0 : -1}
+              onClick={() => setMobileMenuOpen(false)}
+              className="py-3.5 inline-flex items-center justify-between text-xs font-medium uppercase tracking-[0.16em] text-[#F4F4F0] hover:opacity-70 transition-opacity"
+            >
+              <span>Instagram</span>
+              <InstagramIcon className="w-4 h-4" />
+            </a>
+
+            {onToggleTheme && (
+              <ThemeToggle
+                theme={theme}
+                onToggle={() => {
+                  onToggleTheme();
+                  setMobileMenuOpen(false);
+                }}
+                variant="menu-row"
+              />
+            )}
+          </nav>
+        </div>
+      </div>
     </header>
   );
 }
