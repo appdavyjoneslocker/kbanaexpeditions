@@ -32,7 +32,7 @@ export function UpcomingExpeditionsBlock({
             </h2>
           </div>
           <p className="text-sm sm:text-base text-[#A3A39E] max-w-md leading-relaxed">
-            Los cupos se abren primero para quienes están anotados en la lista prioritaria antes de publicarlos en Instagram.
+            Los cupos de cada expedición se abren primero para quienes están anotados en el formulario antes de publicarse en Instagram.
           </p>
         </Reveal>
 
@@ -53,7 +53,7 @@ export function UpcomingExpeditionsBlock({
                   {expedition.title}
                 </h3>
 
-                <p className="kbana-script text-lg sm:text-xl text-[#A3A39E]">
+                <p className="font-mono text-[11px] sm:text-xs uppercase tracking-[0.16em] text-[#A3A39E]">
                   {expedition.subtitle}
                 </p>
 
@@ -82,10 +82,11 @@ export function UpcomingExpeditionsBlock({
                 <button
                   type="button"
                   onClick={() => onSelectDestination(expedition.targetDestination)}
-                  className="group w-full sm:w-auto inline-flex items-center justify-center gap-2.5 bg-[#FFFFFF] hover:bg-[#F4F4F0] text-[#000000] text-xs font-semibold uppercase tracking-[0.14em] px-6 py-3.5 transition-colors cursor-pointer"
+                  aria-label={`${expedition.ctaLabel} sobre ${expedition.title}`}
+                  className="group w-full min-h-[52px] flex items-center justify-between gap-4 bg-[#F4F4F0] hover:bg-[#FFFFFF] active:scale-[0.99] text-[#000000] border border-[#F4F4F0] text-xs sm:text-[13px] font-semibold uppercase tracking-[0.12em] px-5 sm:px-6 py-4 transition-all duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFFFFF] focus-visible:ring-offset-2 focus-visible:ring-offset-[#000000]"
                 >
                   <span>{expedition.ctaLabel}</span>
-                  <MinimalArrow />
+                  <MinimalArrow className="text-[#000000]" />
                 </button>
               </div>
             </Reveal>

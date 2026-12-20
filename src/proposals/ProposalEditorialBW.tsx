@@ -393,7 +393,7 @@ export function ProposalEditorialBW({
                 </h2>
               </div>
               <p className="text-sm sm:text-base text-[#525252] max-w-md leading-relaxed">
-                Los cupos se abren primero para quienes están anotados en la lista prioritaria antes de publicarlos en Instagram.
+                Los cupos de cada expedición se abren primero para quienes están anotados en el formulario antes de publicarse en Instagram.
               </p>
             </div>
 
@@ -411,7 +411,7 @@ export function ProposalEditorialBW({
                     <h3 className="kbana-type text-xl sm:text-2xl text-[#0A0A0A] leading-[1.12]">
                       {expedition.title}
                     </h3>
-                    <p className="kbana-script text-lg sm:text-xl text-[#636360]">
+                    <p className="font-mono text-[11px] sm:text-xs uppercase tracking-[0.16em] text-[#636360]">
                       {expedition.subtitle}
                     </p>
                     <p className="text-sm sm:text-base text-[#525252] leading-relaxed">
@@ -439,10 +439,11 @@ export function ProposalEditorialBW({
                     <button
                       type="button"
                       onClick={() => scrollToRegistration(expedition.targetDestination)}
-                      className="group w-full sm:w-auto inline-flex items-center justify-center gap-2.5 bg-[#0A0A0A] hover:bg-[#262626] text-[#FFFFFF] text-xs font-semibold uppercase tracking-[0.14em] px-6 py-3.5 transition-colors cursor-pointer"
+                      aria-label={`${expedition.ctaLabel} sobre ${expedition.title}`}
+                      className="group w-full min-h-[52px] flex items-center justify-between gap-4 bg-[#0A0A0A] hover:bg-[#1F1F1D] active:scale-[0.99] text-[#FFFFFF] border border-[#0A0A0A] text-xs sm:text-[13px] font-semibold uppercase tracking-[0.12em] px-5 sm:px-6 py-4 transition-all duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0A0A0A] focus-visible:ring-offset-2 focus-visible:ring-offset-[#FFFFFF]"
                     >
                       <span>{expedition.ctaLabel}</span>
-                      <MinimalArrow />
+                      <MinimalArrow className="text-[#FFFFFF]" />
                     </button>
                   </div>
                 </article>

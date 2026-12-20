@@ -307,27 +307,13 @@ export function RegistrationSection({
       <div className="max-w-[1360px] mx-auto">
         {/* Header */}
         <Reveal className={`relative pb-6 sm:pb-10 border-b ${borderClass}`}>
-          <div
-            className={`flex flex-wrap items-center justify-between gap-2 sm:gap-3 font-mono uppercase tracking-[0.15em] text-[11px] sm:text-xs mb-4 sm:mb-6 ${mutedText}`}
-          >
-            <span>Preinscripción · Lista prioritaria 2027</span>
-            <span className="tabular-nums">
-              {isModalOpen
-                ? 'Completado · 4 / 4'
-                : `Progreso · ${completedSteps} / 4 · * Obligatorio`}
-            </span>
-          </div>
-
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-8 lg:gap-12 items-end">
-            <div className="lg:col-span-7 min-w-0 space-y-2">
+            <div className="lg:col-span-7 min-w-0">
               <h2
                 className={`kbana-type text-[clamp(1.75rem,3.6vw,3rem)] leading-[1.08] [text-wrap:balance] ${primaryText}`}
               >
-                En la valija van las aletas
-              </h2>
-              <p className={`kbana-script text-xl sm:text-2xl ${mutedText}`}>
                 El próximo destino empieza acá
-              </p>
+              </h2>
             </div>
             <div className="lg:col-span-5 min-w-0">
               <p

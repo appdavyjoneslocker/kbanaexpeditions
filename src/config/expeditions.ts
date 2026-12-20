@@ -34,31 +34,31 @@ export const UPCOMING_EXPEDITIONS: Array<{
   {
     code: 'Expedición · Ex-02',
     status: 'Próximamente · Lista prioritaria',
-    title: 'Ex-02: Nuevo destino en preparación',
-    subtitle: 'No sabemos quedarnos quietos y ya estamos trazando la siguiente ruta.',
+    title: 'Mar Rojo - Egipto',
+    subtitle: 'Brothers, Daedalus & Elphinstone',
     description:
-      'Estamos cerrando fechas, barco y los mejores puntos de inmersión para la segunda expedición KBANA. Si querés enterarte antes de que abramos los cupos públicos en Instagram —y asegurar tu lugar antes de que vuelen—, dejanos tus datos en el formulario.',
-    ctaLabel: 'Sumarme a la lista prioritaria',
-    targetDestination: 'Raja Ampat',
+      'La ruta más salvaje del Mar Rojo. Tres arrecifes legendarios, paredes que se pierden en el azul, corrientes intensas y la posibilidad de encontrarnos cara a cara con grandes tiburones. Una expedición diseñada para buceadores experimentados que buscan emociones fuertes y encuentros submarinos difíciles de olvidar.',
+    ctaLabel: 'Quiero saberlo primero',
+    targetDestination: 'Mar Rojo',
     specs: [
-      { label: 'Destino', value: 'Raja Ampat / Por confirmar' },
-      { label: 'Fechas', value: 'Primera mitad 2027' },
-      { label: 'Acceso', value: 'Prioridad anotados en lista' },
+      { label: 'Nivel recomendado', value: 'Advanced / Especialidad Profunda' },
+      { label: 'Estilo de expedición', value: 'Vida a bordo' },
+      { label: 'Fecha tentativa', value: '24 de abril al 1 de mayo' },
     ],
   },
   {
     code: 'Expedición · Ex-03',
-    status: 'En radar · Edición avanzada',
-    title: 'Ex-03: Ruta Pelágica & Corrientes',
-    subtitle: 'Para los que buscan azul profundo, corrientes y encuentros inolvidables.',
+    status: 'Próximamente · Lista prioritaria',
+    title: 'Raja Ampat - Indonesia',
+    subtitle: 'Ruta central, Dampier Strait & Fam Islands',
     description:
-      'Una expedición pensada para buzos con ganas de dar un paso más: inmersiones a la deriva, bajadas en el azul y puntos remotos lejos de las rutas masivas. Muy pronto vamos a compartir el itinerario completo con la comunidad.',
-    ctaLabel: 'Quiero que me avisen',
-    targetDestination: 'Puedo ir a los dos',
+      'El corazón de la biodiversidad marina del planeta. Islas cubiertas de selva, jardines de coral infinitos, mantarrayas y enormes bancos de peces. Una expedición para quienes sueñan con explorar uno de los últimos grandes paraísos naturales, tanto por encima como por debajo del agua.',
+    ctaLabel: 'Quiero saberlo primero',
+    targetDestination: 'Raja Ampat',
     specs: [
-      { label: 'Nivel', value: 'Advanced / Especialidad Profunda' },
-      { label: 'Estilo', value: 'Aventura & Vida pelágica' },
-      { label: 'Estado', value: 'Abriendo interés' },
+      { label: 'Nivel recomendado', value: '30 buceos' },
+      { label: 'Estilo de expedición', value: 'Island hopping' },
+      { label: 'Fecha tentativa', value: 'Del 23 al 29 de mayo' },
     ],
   },
 ];
@@ -92,7 +92,7 @@ export const FAQ_ITEMS = [
     index: '05',
     question: '¿Cómo funciona la reserva a través del formulario?',
     answer:
-      'Completar el formulario acá mismo en la página («En la valija van las aletas») no te compromete a pagar nada en el momento. Sirve para reservar tu lugar en la lista de interesados, saber si apuntás a Mar Rojo o Raja Ampat en 2027 y escribirte por WhatsApp, Mail o Instagram con fechas, itinerario detallado y pasos para confirmar tu cupo.',
+      'Completar el formulario acá mismo en la página no te compromete a pagar nada en el momento. Sirve para reservar tu lugar en la lista de interesados, saber si apuntás a Mar Rojo o Raja Ampat en 2027 y escribirte por WhatsApp, Mail o Instagram con fechas, itinerario detallado y pasos para confirmar tu cupo.',
   },
   {
     index: '06',
