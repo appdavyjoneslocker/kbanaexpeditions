@@ -24,27 +24,12 @@ export function FeaturedExpedition({ onRegisterClick }: FeaturedExpeditionProps)
             transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
             className="lg:col-span-5 min-w-0 space-y-4 sm:space-y-5"
           >
-            <p className="font-mono uppercase tracking-[0.16em] text-xs text-[#A3A39E]">
-              Manifiesto · Movimiento
-            </p>
             <h2 className="kbana-type text-[#F4F4F0] text-[clamp(1.85rem,4vw,3.35rem)] leading-[1.04] [text-wrap:balance]">
-              ¿Qué es KBANA?
+              ¿Quiénes somos?
             </h2>
             <p className="kbana-script text-xl sm:text-2xl text-[#A3A39E]">
               {BRAND_COPY.manifestoTagline}
             </p>
-            <div className="pt-2 flex flex-wrap items-center gap-x-4 gap-y-2 font-mono text-[11px] sm:text-xs uppercase tracking-[0.2em] text-[#A3A39E]/80">
-              {BRAND_COPY.vowelLessTokens.map((token, idx) => (
-                <span key={token} className="inline-flex items-center gap-4">
-                  <span>{token}</span>
-                  {idx < BRAND_COPY.vowelLessTokens.length - 1 && (
-                    <span aria-hidden="true" className="opacity-40">
-                      ·
-                    </span>
-                  )}
-                </span>
-              ))}
-            </div>
           </motion.div>
 
           <motion.div
@@ -54,10 +39,16 @@ export function FeaturedExpedition({ onRegisterClick }: FeaturedExpeditionProps)
             transition={{ duration: 0.55, delay: 0.08, ease: [0.16, 1, 0.3, 1] }}
             className="lg:col-span-7 min-w-0 space-y-5 sm:space-y-6 text-base sm:text-lg leading-relaxed text-[#F4F4F0]/88"
           >
-            <p>{BRAND_COPY.manifestoIntro}</p>
-            <p className="text-[#A3A39E]">{BRAND_COPY.manifestoActions}</p>
+            <p className="text-lg sm:text-xl font-medium leading-snug text-[#F4F4F0]">
+              {BRAND_COPY.manifestoIntro}
+            </p>
+            <p className="kbana-script text-2xl sm:text-[1.75rem] leading-snug text-[#F4F4F0]/80">
+              {BRAND_COPY.manifestoScript}
+            </p>
+            <p className="text-[#A3A39E]">{BRAND_COPY.manifestoCommunity}</p>
+            <p>{BRAND_COPY.manifestoExpeditions}</p>
             <p>{BRAND_COPY.manifestoMix}</p>
-            <p className="pt-2 border-t border-white/[0.12] text-[#F4F4F0] font-medium">
+            <p className="pt-4 border-t border-white/[0.12] kbana-type text-base sm:text-xl leading-snug text-[#FFFFFF]">
               {BRAND_COPY.manifestoClosing}
             </p>
           </motion.div>

@@ -9,14 +9,16 @@ export const BRAND_COPY = {
   heroSubheadline:
     'Hay gente que viaja para descansar. Nosotros viajamos porque no sabemos quedarnos quietos.',
   manifestoIntro:
-    'KBANA es un movimiento, una comunidad para los que sienten que siempre hay algo allá afuera esperando ser vivido.',
-  manifestoActions:
-    'Para los que necesitan moverse. Salir. Explorar. Competir. Bailar. Conocer gente. Perderse un poco y volver con una historia nueva.',
+    'EXPEDICIONES KBANA es un movimiento, una comunidad para los que sienten que siempre hay algo allá afuera esperando ser vivido.',
+  manifestoScript:
+    'Somos gente que no sabe quedarse quieta en busca de gente inquieta.',
+  manifestoCommunity:
+    'KBANA busca ser una comunidad de habla hispana con las mismas ganas de explorar, experimentar y compartir aventuras.',
+  manifestoExpeditions:
+    'Organizamos expediciones que nosotros mismos no nos perderíamos. Exploramos océanos, subimos montañas, aprendemos cosas nuevas y, sobre todo, disfrutamos de hacerlo en buena compañía y volver con una historia nueva.',
   manifestoMix:
     'Creamos viajes que mezclan aventura, deporte, naturaleza y vida social. Destinos increíbles, experiencias fuera de lo común y una comunidad de gente que comparte las mismas ganas de estar allá afuera.',
-  manifestoClosing:
-    'No seguimos rutas. Las creamos. No viajamos para desconectar. Viajamos para conectar. Con el lugar. Con el cuerpo. Con otros. Con nosotros mismos.',
+  manifestoClosing: 'No viajamos para desconectar, sino para conectar.',
   manifestoTagline: 'Diseñado para perderse, no para encajar.',
   actionWords: ['Salir.', 'Explorar.', 'Competir.', 'Bailar.'] as const,
-  vowelLessTokens: ['MNTN', 'ADVNTR', 'XPLR', 'FRDM'] as const,
 } as const;
