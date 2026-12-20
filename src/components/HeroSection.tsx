@@ -169,7 +169,7 @@ export function HeroSection({
     <section
       ref={sectionRef}
       id="inicio"
-      className="relative min-h-[100svh] w-full flex flex-col justify-between overflow-hidden bg-[#000000]"
+      className="relative min-h-[100svh] w-full flex flex-col justify-end overflow-hidden bg-[#000000]"
     >
       {/* Background Poster + Video Loop */}
       <div
@@ -212,26 +212,15 @@ export function HeroSection({
         />
       </div>
 
-      {/* Top Tagline below Navbar */}
-      <div className="relative z-10 w-full max-w-[1360px] mx-auto px-6 sm:px-8 pt-24 sm:pt-28">
-        <p className="kbana-script text-lg sm:text-xl text-[#F4F4F0]/80 tracking-wide">
-          Se escribe KBANA · se pronuncia Cabana
-        </p>
-      </div>
-
       {/* Main Hero Copy */}
       <div
         ref={copyRef}
-        className="relative z-10 w-full max-w-[1360px] mx-auto px-6 sm:px-8 pb-12 sm:pb-16 lg:pb-20 pt-16 sm:pt-24 will-change-transform"
+        className="relative z-10 w-full max-w-[1360px] mx-auto px-6 sm:px-8 pb-12 sm:pb-16 lg:pb-20 pt-24 sm:pt-28 will-change-transform"
       >
         <div className="max-w-3xl">
-          <h1 className="kbana-type text-[#FFFFFF] text-[clamp(2.25rem,6.2vw,5rem)] leading-[0.98] [text-wrap:balance] mb-5 sm:mb-6">
+          <h1 className="kbana-type text-[#FFFFFF] text-[clamp(2.25rem,6.2vw,5rem)] leading-[0.98] [text-wrap:balance] mb-8 sm:mb-10">
             {BRAND_COPY.heroHeadline}
           </h1>
-
-          <p className="font-body text-base sm:text-xl text-[#F4F4F0]/88 leading-relaxed max-w-xl mb-8 sm:mb-10">
-            {BRAND_COPY.heroSubheadline}
-          </p>
 
           <div className="flex flex-col sm:flex-row sm:items-center gap-4 sm:gap-7">
             <button

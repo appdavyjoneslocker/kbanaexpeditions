@@ -72,9 +72,8 @@ export function Footer({ onNavigate }: FooterProps) {
           </nav>
         </div>
 
-        <div className="pt-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 font-mono text-[11px] uppercase tracking-[0.14em] text-[#A3A39E]">
+        <div className="pt-6 flex items-center justify-between gap-3 font-mono text-[11px] uppercase tracking-[0.14em] text-[#A3A39E]">
           <p>© {new Date().getFullYear()} KBANA Expeditions</p>
-          <p>Se escribe KBANA · Se pronuncia Cabana</p>
         </div>
       </div>
     </footer>

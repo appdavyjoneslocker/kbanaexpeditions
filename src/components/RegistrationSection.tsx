@@ -335,51 +335,13 @@ export function RegistrationSection({
           />
         </Reveal>
 
-        {/* 2-Column Editorial Form Layout (Form first on mobile, sidebar below) */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-16 pt-6 sm:pt-12">
-          {/* Logbook Context: Left on Desktop, Below Form on Mobile */}
-          <div className="lg:col-span-4 min-w-0 order-2 lg:order-1 space-y-4 sm:space-y-8 pt-2 lg:pt-0">
-            <div className={`border-b pb-4 sm:pb-8 space-y-1.5 sm:space-y-3 ${borderClass}`}>
-              <p
-                className={`font-mono uppercase tracking-[0.15em] text-xs ${primaryText}`}
-              >
-                01 · Sin compromiso
-              </p>
-              <p className={`text-sm leading-relaxed ${mutedText}`}>
-                Anotarte no implica pago inmediato. Nos sirve para organizar el grupo según tu nivel y escribirte antes de abrir cupos públicos.
-              </p>
-            </div>
-
-            <div className={`border-b pb-4 sm:pb-8 space-y-1.5 sm:space-y-3 ${borderClass}`}>
-              <p
-                className={`font-mono uppercase tracking-[0.15em] text-xs ${primaryText}`}
-              >
-                02 · Primera mitad del 2027
-              </p>
-              <p className={`text-sm leading-relaxed ${mutedText}`}>
-                Elegí si priorizás Mar Rojo, Raja Ampat o si estás listo para sumarte a las dos expediciones.
-              </p>
-            </div>
-
-            <div className="space-y-1.5 sm:space-y-3">
-              <p
-                className={`font-mono uppercase tracking-[0.15em] text-xs ${primaryText}`}
-              >
-                03 · Contacto directo
-              </p>
-              <p className={`text-sm leading-relaxed ${mutedText}`}>
-                Te contactamos directamente por WhatsApp, Mail o Instagram con fechas, barco y dossier completo.
-              </p>
-            </div>
-          </div>
-
-          {/* Editorial Form: First on Mobile, Right on Desktop */}
-          <div className="lg:col-span-8 min-w-0 order-1 lg:order-2">
-            <form
-              onSubmit={handleSubmit}
-              noValidate
-              className={`border-t border-b divide-y ${borderClass} ${divideClass}`}
-            >
+        {/* Single-Column Editorial Form */}
+        <div className="max-w-3xl pt-2 sm:pt-4">
+          <form
+            onSubmit={handleSubmit}
+            noValidate
+            className={`border-b divide-y ${borderClass} ${divideClass}`}
+          >
               {/* Field 1: Nombre completo */}
               <div className="py-4 sm:py-7">
                 <label
@@ -602,7 +564,6 @@ export function RegistrationSection({
                 </div>
               </div>
             </form>
-          </div>
         </div>
       </div>
 

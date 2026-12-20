@@ -7,8 +7,6 @@ export const BRAND_IMAGES = {
 
 export const BRAND_COPY = {
   heroHeadline: 'No sabemos quedarnos quietos.',
-  heroSubheadline:
-    'Hay gente que viaja para descansar. Nosotros viajamos porque no sabemos quedarnos quietos.',
   manifestoIntro:
     'EXPEDICIONES KBANA es un movimiento, una comunidad para los que sienten que siempre hay algo allá afuera esperando ser vivido.',
   manifestoScript:

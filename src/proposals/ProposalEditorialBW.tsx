@@ -274,7 +274,7 @@ export function ProposalEditorialBW({
         {/* Hero */}
         <section
           id="inicio"
-          className="relative min-h-[100svh] w-full flex flex-col justify-between overflow-hidden bg-[#0A0A0A]"
+          className="relative min-h-[100svh] w-full flex flex-col justify-end overflow-hidden bg-[#0A0A0A]"
         >
           <div className="absolute inset-0 w-full h-full">
             <img
@@ -307,20 +307,11 @@ export function ProposalEditorialBW({
             />
           </div>
 
-          <div className="relative z-10 w-full max-w-[1360px] mx-auto px-6 sm:px-8 pt-24 sm:pt-28">
-            <p className="kbana-script text-lg sm:text-xl text-white/85">
-              Se escribe KBANA · se pronuncia Cabana
-            </p>
-          </div>
-
-          <div className="relative z-10 w-full max-w-[1360px] mx-auto px-6 sm:px-8 pb-12 sm:pb-16 lg:pb-20 pt-16 sm:pt-24">
+          <div className="relative z-10 w-full max-w-[1360px] mx-auto px-6 sm:px-8 pb-12 sm:pb-16 lg:pb-20 pt-24 sm:pt-28">
             <div className="max-w-3xl">
-              <h1 className="kbana-type text-white text-[clamp(2.25rem,6.2vw,5rem)] leading-[0.98] [text-wrap:balance] mb-5 sm:mb-6">
+              <h1 className="kbana-type text-white text-[clamp(2.25rem,6.2vw,5rem)] leading-[0.98] [text-wrap:balance] mb-8 sm:mb-10">
                 {BRAND_COPY.heroHeadline}
               </h1>
-              <p className="font-body text-base sm:text-xl text-white/90 leading-relaxed max-w-xl mb-8 sm:mb-10">
-                {BRAND_COPY.heroSubheadline}
-              </p>
 
               <div className="flex flex-col sm:flex-row sm:items-center gap-4 sm:gap-7">
                 <button
@@ -739,9 +730,8 @@ export function ProposalEditorialBW({
             </nav>
           </div>
 
-          <div className="pt-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 font-mono text-[11px] uppercase tracking-[0.14em] text-[#A3A39E]">
+          <div className="pt-6 flex items-center justify-between gap-3 font-mono text-[11px] uppercase tracking-[0.14em] text-[#A3A39E]">
             <p>© {new Date().getFullYear()} KBANA Expeditions</p>
-            <p>Se escribe KBANA · Se pronuncia Cabana</p>
           </div>
         </div>
       </footer>
