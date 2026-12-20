@@ -10,6 +10,9 @@ interface EditorialBannerProps {
   objectPosition?: string;
   heightClass?: string;
   gentleParallax?: boolean;
+  intrinsic?: boolean;
+  intrinsicWidth?: number;
+  intrinsicHeight?: number;
 }
 
 /**
@@ -22,6 +25,9 @@ export function EditorialBanner({
   objectPosition = 'object-center',
   heightClass = 'h-[135px] sm:h-[190px] lg:h-[225px]',
   gentleParallax = false,
+  intrinsic = false,
+  intrinsicWidth,
+  intrinsicHeight,
 }: EditorialBannerProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const imgRef = useRef<HTMLImageElement>(null);
@@ -50,6 +56,10 @@ export function EditorialBanner({
       { threshold: 0.1 }
     );
     observer.observe(container);
+
+    if (intrinsic) {
+      return () => observer.disconnect();
+    }
 
     let rafId = 0;
     const maxShift = gentleParallax ? 3.5 : 9;
@@ -83,7 +93,30 @@ export function EditorialBanner({
       window.removeEventListener('resize', onScroll);
       if (rafId) window.cancelAnimationFrame(rafId);
     };
-  }, [gentleParallax]);
+  }, [gentleParallax, intrinsic]);
+
+  if (intrinsic) {
+    return (
+      <div
+        ref={containerRef}
+        className="relative w-full overflow-hidden bg-[#CBD6E2] select-none"
+      >
+        <div
+          className={`w-full banner-reveal ${visible ? 'is-visible' : ''}`}
+        >
+          <img
+            src={image}
+            alt={alt}
+            width={intrinsicWidth}
+            height={intrinsicHeight}
+            loading="lazy"
+            decoding="async"
+            className="block w-full h-auto"
+          />
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div

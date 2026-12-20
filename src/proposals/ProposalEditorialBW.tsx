@@ -380,12 +380,12 @@ export function ProposalEditorialBW({
         {/* Upcoming Expeditions (Ex-02 & Ex-03) */}
         <section
           id="expediciones"
-          className="scroll-mt-16 bg-[#FFFFFF] text-[#0A0A0A] border-t border-black/10"
+          className="scroll-mt-16 bg-[#F5F5F2] text-[#0A0A0A] border-t border-black/10"
         >
-          <div className="max-w-[1360px] mx-auto px-6 py-10 sm:px-8 sm:py-18 lg:py-22">
-            <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-5 pb-8 sm:pb-12 border-b border-black/12">
-              <div className="space-y-3 max-w-2xl">
-                <p className="font-mono uppercase tracking-[0.16em] text-xs text-[#636360]">
+          <div className="max-w-[1360px] mx-auto px-5 sm:px-8 py-12 sm:py-18 lg:py-22">
+            <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 sm:gap-5 pb-7 sm:pb-10">
+              <div className="space-y-2.5 sm:space-y-3 max-w-2xl">
+                <p className="font-mono uppercase tracking-[0.16em] text-[11px] sm:text-xs text-[#636360]">
                   Próximas salidas · Radar 2027
                 </p>
                 <h2 className="kbana-type text-[#0A0A0A] text-[clamp(1.75rem,3.6vw,3rem)] leading-[1.06] [text-wrap:balance]">
@@ -397,60 +397,78 @@ export function ProposalEditorialBW({
               </p>
             </div>
 
-            <div className="grid grid-cols-1 lg:grid-cols-2 divide-y lg:divide-y-0 lg:divide-x divide-black/10">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
               {UPCOMING_EXPEDITIONS.map((expedition) => (
                 <article
-                  key={expedition.code}
-                  className="py-8 sm:py-12 lg:px-10 first:lg:pl-0 last:lg:pr-0 flex flex-col justify-between gap-7"
+                  key={expedition.number}
+                  className="bg-[#FFFFFF] border border-black/[0.12] border-t-2 border-t-[#0A0A0A] p-5 sm:p-8 lg:p-10 flex flex-col justify-between gap-6 sm:gap-7"
                 >
-                  <div className="space-y-4">
-                    <div className="flex flex-wrap items-center justify-between gap-2 font-mono uppercase tracking-[0.14em] text-[11px] text-[#636360]">
-                      <span>{expedition.code}</span>
-                      <span>{expedition.status}</span>
+                  <div className="space-y-5">
+                    <div className="space-y-2">
+                      <h3 className="kbana-type text-[1.65rem] sm:text-[1.95rem] text-[#0A0A0A] leading-[1.06] [text-wrap:balance]">
+                        {expedition.title}
+                      </h3>
+                      <p className="font-mono text-[11px] sm:text-xs uppercase tracking-[0.14em] text-[#636360] leading-relaxed">
+                        {expedition.subtitle}
+                      </p>
                     </div>
-                    <h3 className="kbana-type text-xl sm:text-2xl text-[#0A0A0A] leading-[1.12]">
-                      {expedition.title}
-                    </h3>
-                    <p className="font-mono text-[11px] sm:text-xs uppercase tracking-[0.16em] text-[#636360]">
-                      {expedition.subtitle}
-                    </p>
-                    <p className="text-sm sm:text-base text-[#525252] leading-relaxed">
+
+                    <div className="-mx-5 sm:-mx-8 lg:-mx-10 px-5 sm:px-8 lg:px-10 py-3.5 bg-[#0A0A0A]/[0.03] border-y border-black/10 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1">
+                      <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#636360]">
+                        Fecha tentativa
+                      </span>
+                      <span className="text-base sm:text-[1.05rem] font-semibold text-[#0A0A0A] tabular-nums">
+                        {expedition.date}
+                      </span>
+                    </div>
+
+                    <p className="text-[15px] sm:text-base text-[#525252] leading-[1.6]">
                       {expedition.description}
                     </p>
                   </div>
 
                   <div className="space-y-6">
-                    <div className="divide-y divide-black/[0.08] border-t border-b border-black/10">
+                    <div className="divide-y divide-black/[0.08] border-t border-black/10">
                       {expedition.specs.map((spec) => (
                         <div
                           key={spec.label}
-                          className="py-3 flex items-center justify-between gap-4 text-xs sm:text-sm"
+                          className="py-3.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 sm:gap-4"
                         >
-                          <span className="font-mono uppercase tracking-[0.12em] text-[#636360]">
+                          <span className="font-mono uppercase tracking-[0.12em] text-[11px] sm:text-xs text-[#636360]">
                             {spec.label}
                           </span>
-                          <span className="text-[#0A0A0A] font-medium text-right">
+                          <span className="text-sm sm:text-base text-[#0A0A0A] font-medium sm:text-right">
                             {spec.value}
                           </span>
                         </div>
                       ))}
                     </div>
 
-                    <button
-                      type="button"
-                      onClick={() => scrollToRegistration(expedition.targetDestination)}
-                      aria-label={`${expedition.ctaLabel} sobre ${expedition.title}`}
-                      className="group w-full min-h-[52px] flex items-center justify-between gap-4 bg-[#0A0A0A] hover:bg-[#1F1F1D] active:scale-[0.99] text-[#FFFFFF] border border-[#0A0A0A] text-xs sm:text-[13px] font-semibold uppercase tracking-[0.12em] px-5 sm:px-6 py-4 transition-all duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0A0A0A] focus-visible:ring-offset-2 focus-visible:ring-offset-[#FFFFFF]"
-                    >
-                      <span>{expedition.ctaLabel}</span>
-                      <MinimalArrow className="text-[#FFFFFF]" />
-                    </button>
+                    <div className="pt-1">
+                      <button
+                        type="button"
+                        onClick={() => scrollToRegistration(expedition.targetDestination)}
+                        aria-label={`${expedition.ctaLabel} sobre ${expedition.title}`}
+                        className="group w-full min-h-[52px] inline-flex items-center justify-center gap-3 bg-[#0A0A0A] hover:bg-[#262626] active:scale-[0.99] text-[#FFFFFF] border border-[#0A0A0A] hover:border-[#262626] text-[11px] sm:text-xs font-semibold uppercase tracking-[0.12em] sm:tracking-[0.14em] px-5 sm:px-7 py-3.5 whitespace-nowrap transition-all duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0A0A0A] focus-visible:ring-offset-2 focus-visible:ring-offset-[#FFFFFF]"
+                      >
+                        <span>{expedition.ctaLabel}</span>
+                        <MinimalArrow className="text-current shrink-0" />
+                      </button>
+                    </div>
                   </div>
                 </article>
               ))}
             </div>
           </div>
         </section>
+
+        <EditorialBanner
+          image={BRAND_IMAGES.mountainBanner}
+          alt="Próximamente... nos vamos a la montaña — KBANA Expeditions"
+          intrinsic
+          intrinsicWidth={719}
+          intrinsicHeight={240}
+        />
 
         <RegistrationSection
           selectedDestination={selectedDestination}

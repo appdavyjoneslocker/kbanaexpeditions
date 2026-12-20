@@ -110,6 +110,14 @@ export function App() {
             onSelectDestination={(dest) => scrollToRegistration(dest)}
           />
 
+          <EditorialBanner
+            image={BRAND_IMAGES.mountainBanner}
+            alt="Próximamente... nos vamos a la montaña — KBANA Expeditions"
+            intrinsic
+            intrinsicWidth={719}
+            intrinsicHeight={240}
+          />
+
           <RegistrationSection
             selectedDestination={selectedDestination}
             focusTrigger={focusTrigger}

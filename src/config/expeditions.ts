@@ -22,43 +22,41 @@ export const EXPERIENCE_PILLARS = [
 ] as const;
 
 export const UPCOMING_EXPEDITIONS: Array<{
-  code: string;
-  status: string;
+  number: string;
   title: string;
   subtitle: string;
+  date: string;
   description: string;
   ctaLabel: string;
   targetDestination: Destination2027;
   specs: Array<{ label: string; value: string }>;
 }> = [
   {
-    code: 'Expedición · Ex-02',
-    status: 'Próximamente · Lista prioritaria',
+    number: '02',
     title: 'Mar Rojo - Egipto',
     subtitle: 'Brothers, Daedalus & Elphinstone',
+    date: '24 de abril al 1 de mayo',
     description:
       'La ruta más salvaje del Mar Rojo. Tres arrecifes legendarios, paredes que se pierden en el azul, corrientes intensas y la posibilidad de encontrarnos cara a cara con grandes tiburones. Una expedición diseñada para buceadores experimentados que buscan emociones fuertes y encuentros submarinos difíciles de olvidar.',
-    ctaLabel: 'Quiero saberlo primero',
+    ctaLabel: 'Quiero más información',
     targetDestination: 'Mar Rojo',
     specs: [
       { label: 'Nivel recomendado', value: 'Advanced / Especialidad Profunda' },
       { label: 'Estilo de expedición', value: 'Vida a bordo' },
-      { label: 'Fecha tentativa', value: '24 de abril al 1 de mayo' },
     ],
   },
   {
-    code: 'Expedición · Ex-03',
-    status: 'Próximamente · Lista prioritaria',
+    number: '03',
     title: 'Raja Ampat - Indonesia',
     subtitle: 'Ruta central, Dampier Strait & Fam Islands',
+    date: 'Del 23 al 29 de mayo',
     description:
       'El corazón de la biodiversidad marina del planeta. Islas cubiertas de selva, jardines de coral infinitos, mantarrayas y enormes bancos de peces. Una expedición para quienes sueñan con explorar uno de los últimos grandes paraísos naturales, tanto por encima como por debajo del agua.',
-    ctaLabel: 'Quiero saberlo primero',
+    ctaLabel: 'Quiero más información',
     targetDestination: 'Raja Ampat',
     specs: [
       { label: 'Nivel recomendado', value: '30 buceos' },
       { label: 'Estilo de expedición', value: 'Island hopping' },
-      { label: 'Fecha tentativa', value: 'Del 23 al 29 de mayo' },
     ],
   },
 ];

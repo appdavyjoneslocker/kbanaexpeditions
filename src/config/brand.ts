@@ -2,6 +2,7 @@ export const BRAND_IMAGES = {
   snowboardPeak: '/images/manual/snowboard-peak.webp',
   desertDunes: '/images/manual/desert-dunes.webp',
   dolphinBanner: '/images/manual/dolphin-banner.webp',
+  mountainBanner: '/images/manual/mountain-banner.webp',
 } as const;
 
 export const BRAND_COPY = {
