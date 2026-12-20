@@ -246,7 +246,7 @@ export function HeroSection({
             <button
               type="button"
               onClick={onExploreClick}
-              className="inline-flex items-center justify-center sm:justify-start gap-2 text-xs sm:text-sm font-medium uppercase tracking-[0.14em] text-[#F4F4F0]/85 hover:text-[#FFFFFF] underline underline-offset-8 decoration-white/35 hover:decoration-white transition-colors py-2 cursor-pointer"
+              className="inline-flex items-center justify-center sm:justify-start gap-2 min-h-[44px] text-xs sm:text-sm font-medium uppercase tracking-[0.14em] text-[#F4F4F0]/85 hover:text-[#FFFFFF] underline underline-offset-8 decoration-white/35 hover:decoration-white transition-colors py-3 cursor-pointer"
             >
               <span>Ver próximas expediciones ↓</span>
             </button>

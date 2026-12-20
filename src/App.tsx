@@ -110,6 +110,12 @@ export function App() {
             onSelectDestination={(dest) => scrollToRegistration(dest)}
           />
 
+          <RegistrationSection
+            selectedDestination={selectedDestination}
+            focusTrigger={focusTrigger}
+            theme="dark"
+          />
+
           <FeaturedExpedition
             onRegisterClick={() => scrollToRegistration('Mar Rojo')}
           />
@@ -123,12 +129,6 @@ export function App() {
           <CommunityBand onRegisterClick={() => scrollToRegistration()} />
 
           <FaqSection />
-
-          <RegistrationSection
-            selectedDestination={selectedDestination}
-            focusTrigger={focusTrigger}
-            theme="dark"
-          />
 
           <EditorialBanner
             image={BRAND_IMAGES.desertDunes}

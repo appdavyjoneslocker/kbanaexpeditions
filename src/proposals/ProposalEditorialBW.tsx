@@ -156,7 +156,7 @@ export function ProposalEditorialBW({
               setMobileMenuOpen(false);
             }}
             aria-label="KBANA Expeditions — Inicio"
-            className="inline-flex items-center shrink-0 focus-visible:outline-none"
+            className="inline-flex items-center shrink-0 min-h-[44px] py-2 -ml-2 px-2 focus-visible:outline-none"
           >
             <KbanaLogo
               size="sm"
@@ -212,7 +212,7 @@ export function ProposalEditorialBW({
               onClick={() => setMobileMenuOpen((prev) => !prev)}
               aria-label={mobileMenuOpen ? 'Cerrar menú' : 'Abrir menú'}
               aria-expanded={mobileMenuOpen}
-              className={`lg:hidden inline-flex items-center justify-center w-10 h-10 border transition-colors cursor-pointer ${
+              className={`lg:hidden inline-flex items-center justify-center min-w-[44px] min-h-[44px] border transition-colors cursor-pointer ${
                 scrolled || mobileMenuOpen
                   ? 'border-black/25 text-[#0A0A0A] hover:bg-[#0A0A0A] hover:text-[#FFFFFF]'
                   : 'border-white/35 text-[#FFFFFF] hover:bg-[#FFFFFF] hover:text-[#0A0A0A]'
@@ -334,7 +334,7 @@ export function ProposalEditorialBW({
                 <button
                   type="button"
                   onClick={() => scrollToSection('expediciones')}
-                  className="inline-flex items-center justify-center sm:justify-start gap-2 text-xs sm:text-sm font-medium uppercase tracking-[0.14em] text-white/85 hover:text-white underline underline-offset-8 decoration-white/40 hover:decoration-white transition-colors py-2 cursor-pointer"
+                  className="inline-flex items-center justify-center sm:justify-start gap-2 min-h-[44px] text-xs sm:text-sm font-medium uppercase tracking-[0.14em] text-white/85 hover:text-white underline underline-offset-8 decoration-white/40 hover:decoration-white transition-colors py-3 cursor-pointer"
                 >
                   <span>Ver próximas expediciones ↓</span>
                 </button>
@@ -452,6 +452,12 @@ export function ProposalEditorialBW({
           </div>
         </section>
 
+        <RegistrationSection
+          selectedDestination={selectedDestination}
+          focusTrigger={focusTrigger}
+          theme="light"
+        />
+
         {/* Ex-01 Mar Rojo Logbook */}
         <section
           id="ex-01"
@@ -544,7 +550,7 @@ export function ProposalEditorialBW({
                   onClick={() => scrollToRegistration()}
                   className="inline-flex items-center justify-center sm:justify-start gap-2 text-xs font-medium uppercase tracking-[0.14em] text-[#525252] hover:text-[#0A0A0A] underline underline-offset-8 decoration-black/25 hover:decoration-black transition-colors py-2 cursor-pointer whitespace-nowrap"
                 >
-                  <span>Preinscripción directa ↓</span>
+                  <span>Preinscripción directa ↑</span>
                 </button>
               </div>
             </div>
@@ -616,12 +622,6 @@ export function ProposalEditorialBW({
             </div>
           </div>
         </section>
-
-        <RegistrationSection
-          selectedDestination={selectedDestination}
-          focusTrigger={focusTrigger}
-          theme="light"
-        />
 
         <EditorialBanner
           image={BRAND_IMAGES.desertDunes}

@@ -441,7 +441,7 @@ export function RegistrationSection({
                             setErrors((prev) => ({ ...prev, contact: undefined }));
                           }
                         }}
-                        className={`py-3 sm:py-3.5 px-2 sm:px-4 text-center sm:text-left font-mono uppercase tracking-[0.08em] sm:tracking-[0.14em] text-[11px] sm:text-xs transition-colors cursor-pointer border flex items-center justify-center sm:justify-between min-w-0 ${
+                        className={`min-h-[44px] py-3 sm:py-3.5 px-2 sm:px-4 text-center sm:text-left font-mono uppercase tracking-[0.08em] sm:tracking-[0.14em] text-[11px] sm:text-xs transition-colors cursor-pointer border flex items-center justify-center sm:justify-between min-w-0 ${
                           active
                             ? isLight
                               ? 'bg-[#0A0A0A] text-[#FFFFFF] border-[#0A0A0A] font-medium'

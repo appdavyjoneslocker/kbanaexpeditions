@@ -70,7 +70,7 @@ export function Navbar({
             setMobileMenuOpen(false);
           }}
           aria-label="KBANA Expeditions — Inicio"
-          className="inline-flex items-center shrink-0 focus-visible:outline-none"
+          className="inline-flex items-center shrink-0 min-h-[44px] py-2 -ml-2 px-2 focus-visible:outline-none"
         >
           <KbanaLogo size="sm" variant="outline-white" />
         </a>
@@ -117,7 +117,7 @@ export function Navbar({
             onClick={() => setMobileMenuOpen((prev) => !prev)}
             aria-label={mobileMenuOpen ? 'Cerrar menú' : 'Abrir menú'}
             aria-expanded={mobileMenuOpen}
-            className="lg:hidden inline-flex items-center justify-center w-10 h-10 border border-white/25 text-[#F4F4F0] hover:bg-white hover:text-[#000000] transition-colors cursor-pointer"
+            className="lg:hidden inline-flex items-center justify-center min-w-[44px] min-h-[44px] border border-white/25 text-[#F4F4F0] hover:bg-white hover:text-[#000000] transition-colors cursor-pointer"
           >
             {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
           </button>

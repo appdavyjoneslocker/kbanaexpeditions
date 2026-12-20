@@ -133,7 +133,7 @@ export function CommunityBand({ onRegisterClick }: CommunityBandProps) {
               onClick={onRegisterClick}
               className="inline-flex items-center justify-center sm:justify-start gap-2 text-xs font-medium uppercase tracking-[0.14em] text-[#A3A39E] hover:text-[#F4F4F0] underline underline-offset-8 decoration-white/25 hover:decoration-white transition-colors py-2 cursor-pointer whitespace-nowrap"
             >
-              <span>Preinscripción directa ↓</span>
+              <span>Preinscripción directa ↑</span>
             </button>
           </div>
         </div>
