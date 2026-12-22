@@ -11,6 +11,7 @@ import {
 import {
   ArrowLeft,
   Check,
+  Copy,
   Download,
   Eye,
   EyeOff,
@@ -45,6 +46,28 @@ function formatDate(record: InscripcionRecord): string {
     }).format(date);
   } catch {
     return 'Fecha no disponible';
+  }
+}
+
+function formatShortDate(record: InscripcionRecord): string {
+  if (!record.createdAt) return 'Recién';
+  try {
+    const date = record.createdAt.toDate();
+    const sameYear = date.getFullYear() === new Date().getFullYear();
+    const dayMonth = new Intl.DateTimeFormat('es-ES', {
+      day: '2-digit',
+      month: 'short',
+      ...(sameYear ? {} : { year: '2-digit' }),
+    })
+      .format(date)
+      .replace(/\./g, '');
+    const time = new Intl.DateTimeFormat('es-ES', {
+      hour: '2-digit',
+      minute: '2-digit',
+    }).format(date);
+    return `${dayMonth} · ${time}`;
+  } catch {
+    return '—';
   }
 }
 
@@ -84,6 +107,8 @@ export function InscripcionesAdmin() {
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('all');
   const [busyId, setBusyId] = useState<string | null>(null);
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
+  const [expandedId, setExpandedId] = useState<string | null>(null);
+  const [copiedId, setCopiedId] = useState<string | null>(null);
 
   const isAdminEmail =
     Boolean(user) &&
@@ -306,10 +331,23 @@ export function InscripcionesAdmin() {
       await deleteInscripcion(id);
       setItems((prev) => prev.filter((item) => item.id !== id));
       setConfirmDeleteId(null);
+      setExpandedId((prev) => (prev === id ? null : prev));
     } catch {
       setListError('No se pudo eliminar el registro. Intentá nuevamente.');
     } finally {
       setBusyId(null);
+    }
+  };
+
+  const handleCopyNumber = async (record: InscripcionRecord) => {
+    try {
+      await navigator.clipboard.writeText(record.whatsapp);
+      setCopiedId(record.id);
+      window.setTimeout(() => {
+        setCopiedId((prev) => (prev === record.id ? null : prev));
+      }, 1800);
+    } catch {
+      // Ignore clipboard failures on restricted contexts
     }
   };
 
@@ -657,69 +695,45 @@ export function InscripcionesAdmin() {
         </div>
       </header>
 
-      <main className="max-w-[1200px] mx-auto px-5 sm:px-8 py-8 sm:py-12 space-y-6 sm:space-y-8">
-        {/* Heading + Summary */}
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-6 pb-6 border-b border-white/[0.12]">
-          <div className="space-y-2">
-            <p className="font-mono uppercase tracking-[0.16em] text-[11px] text-[#A3A39E]">
-              Base de datos en vivo
-            </p>
-            <h1 className="kbana-type text-[clamp(1.65rem,4vw,2.6rem)] leading-[1.06] text-[#FFFFFF]">
+      <main className="max-w-[1160px] mx-auto px-3.5 sm:px-8 py-4 sm:py-9 space-y-3.5 sm:space-y-5">
+        {/* Compact Heading */}
+        <div className="flex items-end justify-between gap-4 px-0.5">
+          <div className="space-y-0.5 sm:space-y-1">
+            <h1 className="kbana-type text-[1.35rem] sm:text-[2.2rem] leading-[1.08] text-[#FFFFFF]">
               Inscripciones
             </h1>
+            <p className="font-mono text-[10px] sm:text-[11px] uppercase tracking-[0.14em] text-[#A3A39E]">
+              Tocá un nombre para ver detalles o borrar
+            </p>
           </div>
-
-          <div className="grid grid-cols-3 divide-x divide-white/[0.12] border border-white/[0.12] bg-[#0E0E0D] w-full sm:w-auto">
-            <div className="px-4 sm:px-6 py-3 text-center">
-              <p className="kbana-type text-xl sm:text-2xl text-[#FFFFFF] tabular-nums">
-                {counts.total}
-              </p>
-              <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#A3A39E]">
-                Total
-              </p>
-            </div>
-            <div className="px-4 sm:px-6 py-3 text-center">
-              <p className="kbana-type text-xl sm:text-2xl text-[#FFFFFF] tabular-nums">
-                {counts.pending}
-              </p>
-              <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#A3A39E]">
-                Pendientes
-              </p>
-            </div>
-            <div className="px-4 sm:px-6 py-3 text-center">
-              <p className="kbana-type text-xl sm:text-2xl text-[#A3A39E] tabular-nums">
-                {counts.contacted}
-              </p>
-              <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#A3A39E]">
-                Escritos
-              </p>
-            </div>
-          </div>
+          <p className="hidden sm:block font-mono text-[11px] uppercase tracking-[0.14em] text-[#A3A39E] tabular-nums">
+            {counts.pending} pendientes de {counts.total}
+          </p>
         </div>
 
-        {/* Search + Filter */}
-        <div className="flex flex-col sm:flex-row gap-3">
+        {/* Search + Filter Tabs with integrated counts */}
+        <div className="flex flex-col sm:flex-row gap-2 sm:gap-3">
           <div className="relative flex-1 min-w-0">
             <Search
               aria-hidden="true"
-              className="w-4 h-4 text-[#A3A39E] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
+              className="w-4 h-4 text-[#A3A39E] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
             />
             <input
               type="search"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Buscar por nombre, WhatsApp o destino..."
+              placeholder="Buscar nombre, número o destino..."
               aria-label="Buscar inscripciones"
-              className="w-full min-h-[46px] bg-[#0E0E0D] border border-white/[0.18] focus:border-[#FFFFFF] text-sm text-[#F4F4F0] placeholder:text-[#A3A39E]/70 pl-10 pr-4 outline-none rounded-none transition-colors"
+              className="w-full min-h-[42px] sm:min-h-[44px] bg-[#0E0E0D] border border-white/[0.16] focus:border-[#FFFFFF] text-sm text-[#F4F4F0] placeholder:text-[#A3A39E]/65 pl-9 pr-3 outline-none rounded-none transition-colors"
             />
           </div>
 
-          <div className="grid grid-cols-3 border border-white/[0.18] shrink-0">
+          <div className="grid grid-cols-3 divide-x divide-white/[0.12] border border-white/[0.16] bg-[#0A0A09] shrink-0">
             {(
               [
-                { value: 'all', label: 'Todas' },
-                { value: 'pending', label: 'Pendientes' },
-                { value: 'contacted', label: 'Escritos' },
+                { value: 'all', label: 'Todas', count: counts.total },
+                { value: 'pending', label: 'Pend.', fullLabel: 'Pendientes', count: counts.pending },
+                { value: 'contacted', label: 'Escritos', count: counts.contacted },
               ] as const
             ).map((tab) => {
               const active = statusFilter === tab.value;
@@ -728,13 +742,27 @@ export function InscripcionesAdmin() {
                   key={tab.value}
                   type="button"
                   onClick={() => setStatusFilter(tab.value)}
-                  className={`min-h-[46px] px-3 sm:px-4 font-mono text-[11px] uppercase tracking-[0.1em] transition-colors cursor-pointer whitespace-nowrap ${
+                  className={`min-h-[40px] sm:min-h-[44px] px-2 sm:px-4 font-mono text-[10.5px] sm:text-[11px] uppercase tracking-[0.06em] sm:tracking-[0.1em] transition-colors cursor-pointer whitespace-nowrap inline-flex items-center justify-center gap-1.5 ${
                     active
                       ? 'bg-[#FFFFFF] text-[#000000] font-semibold'
                       : 'bg-transparent text-[#A3A39E] hover:text-[#FFFFFF]'
                   }`}
                 >
-                  {tab.label}
+                  {'fullLabel' in tab ? (
+                    <>
+                      <span className="sm:hidden">{tab.label}</span>
+                      <span className="hidden sm:inline">{tab.fullLabel}</span>
+                    </>
+                  ) : (
+                    <span>{tab.label}</span>
+                  )}
+                  <span
+                    className={`tabular-nums ${
+                      active ? 'text-[#000000]/70' : 'text-[#A3A39E]/65'
+                    }`}
+                  >
+                    {tab.count}
+                  </span>
                 </button>
               );
             })}
@@ -742,18 +770,18 @@ export function InscripcionesAdmin() {
         </div>
 
         {listError && (
-          <p role="alert" className="font-mono text-xs text-[#FCA5A5]">
+          <p role="alert" className="font-mono text-xs text-[#FCA5A5] px-0.5">
             {listError}
           </p>
         )}
 
-        {/* List */}
+        {/* Compact Hairline-Divided List */}
         {loadingList && items.length === 0 ? (
           <div className="py-16 flex items-center justify-center">
             <Loader2 className="w-6 h-6 animate-spin text-[#A3A39E]" />
           </div>
         ) : filteredItems.length === 0 ? (
-          <div className="border border-white/[0.12] bg-[#0E0E0D] py-14 px-6 text-center space-y-2">
+          <div className="border border-white/[0.12] bg-[#0B0B0A] py-12 px-5 text-center space-y-1.5">
             <p className="font-mono uppercase tracking-[0.14em] text-xs text-[#A3A39E]">
               Sin resultados
             </p>
@@ -764,104 +792,206 @@ export function InscripcionesAdmin() {
             </p>
           </div>
         ) : (
-          <div className="space-y-3">
+          <ul className="border border-white/[0.14] divide-y divide-white/[0.09] bg-[#0B0B0A]">
             {filteredItems.map((record) => {
               const isBusy = busyId === record.id;
               const isConfirmingDelete = confirmDeleteId === record.id;
+              const isExpanded = expandedId === record.id;
+              const isCopied = copiedId === record.id;
 
               return (
-                <article
+                <li
                   key={record.id}
-                  className={`border p-5 sm:p-6 transition-colors ${
-                    record.contacted
-                      ? 'bg-[#090908] border-white/[0.08]'
-                      : 'bg-[#121211] border-white/[0.16]'
+                  className={`transition-colors ${
+                    record.contacted ? 'bg-[#070706]' : 'bg-[#0E0E0D]'
                   }`}
                 >
-                  <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-                    {/* Info */}
-                    <div className="space-y-1.5 min-w-0">
-                      <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                        <h2
-                          className={`text-base sm:text-lg font-semibold leading-snug ${
-                            record.contacted ? 'text-[#A3A39E]' : 'text-[#FFFFFF]'
+                  {/* Primary Compact Row */}
+                  <div className="flex items-center gap-2 sm:gap-4 px-3 sm:px-5 py-2.5 sm:py-3">
+                    {/* Tappable info area (expands details on mobile) */}
+                    <button
+                      type="button"
+                      aria-expanded={isExpanded}
+                      onClick={() => {
+                        setExpandedId((prev) => (prev === record.id ? null : record.id));
+                        if (confirmDeleteId === record.id) setConfirmDeleteId(null);
+                      }}
+                      className="flex-1 min-w-0 text-left cursor-pointer sm:cursor-default focus:outline-none py-0.5"
+                    >
+                      <div className="flex items-center gap-2 min-w-0">
+                        {!record.contacted && (
+                          <span
+                            aria-hidden="true"
+                            className="w-1.5 h-1.5 shrink-0 bg-[#FFFFFF]"
+                          />
+                        )}
+                        <span
+                          className={`truncate text-[14.5px] sm:text-[15.5px] leading-tight ${
+                            record.contacted
+                              ? 'text-[#8E8E88] font-normal'
+                              : 'text-[#FFFFFF] font-semibold'
                           }`}
                         >
                           {record.fullName}
-                        </h2>
-                        <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#A3A39E] border border-white/[0.15] px-2 py-0.5">
+                        </span>
+                        <span className="hidden md:inline-block shrink-0 font-mono text-[10px] uppercase tracking-[0.12em] text-[#A3A39E] border border-white/[0.14] px-1.5 py-0.5 leading-none">
                           {record.destination}
                         </span>
                       </div>
 
-                      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 font-mono text-xs text-[#A3A39E] tabular-nums">
-                        <span className="text-[#F4F4F0]/90">{record.whatsapp}</span>
-                        <span>{formatDate(record)}</span>
+                      <div className="mt-1 flex items-center gap-2 font-mono text-[11px] sm:text-xs text-[#A3A39E] tabular-nums min-w-0">
+                        <span
+                          className={`truncate ${
+                            record.contacted ? 'text-[#8E8E88]' : 'text-[#F4F4F0]/85'
+                          }`}
+                        >
+                          {record.whatsapp}
+                        </span>
+                        <span aria-hidden="true" className="text-white/25 shrink-0">
+                          ·
+                        </span>
+                        <span className="shrink-0 sm:hidden">
+                          {formatShortDate(record)}
+                        </span>
+                        <span className="hidden sm:inline shrink-0">
+                          {formatDate(record)}
+                        </span>
                       </div>
-                    </div>
+                    </button>
 
-                    {/* Actions */}
-                    <div className="flex flex-wrap sm:flex-nowrap items-center gap-2 shrink-0">
-                      <a
-                        href={buildWhatsappUrl(record)}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="flex-1 sm:flex-initial min-h-[44px] inline-flex items-center justify-center gap-2 bg-[#FFFFFF] hover:bg-[#E8E8E3] text-[#000000] text-xs font-semibold uppercase tracking-[0.12em] px-4 sm:px-5 transition-colors whitespace-nowrap"
-                      >
-                        <MessageCircle className="w-4 h-4 shrink-0" />
-                        <span>WhatsApp</span>
-                      </a>
-
+                    {/* Right Action Cluster */}
+                    <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
                       <button
                         type="button"
                         disabled={isBusy}
                         onClick={() => void handleToggleContacted(record)}
-                        className={`min-h-[44px] inline-flex items-center justify-center gap-1.5 border text-[11px] font-mono uppercase tracking-[0.1em] px-3.5 transition-colors cursor-pointer whitespace-nowrap disabled:opacity-50 ${
+                        aria-label={
                           record.contacted
-                            ? 'border-white/15 text-[#A3A39E] hover:text-[#FFFFFF] hover:border-white/40'
-                            : 'border-white/30 text-[#F4F4F0] hover:bg-white hover:text-[#000000]'
+                            ? `Marcar ${record.fullName} como pendiente`
+                            : `Marcar ${record.fullName} como escrito`
+                        }
+                        title={record.contacted ? 'Escrito (tocar para desmarcar)' : 'Marcar como escrito'}
+                        className={`min-w-[40px] min-h-[40px] sm:min-h-[38px] sm:px-3 inline-flex items-center justify-center gap-1.5 border font-mono text-[11px] uppercase tracking-[0.08em] transition-colors cursor-pointer disabled:opacity-50 ${
+                          record.contacted
+                            ? 'border-white/[0.14] text-[#8E8E88] hover:text-[#FFFFFF] hover:border-white/35'
+                            : 'border-white/[0.28] text-[#F4F4F0] hover:bg-white hover:text-[#000000]'
                         }`}
                       >
-                        <Check className="w-3.5 h-3.5" />
-                        <span>{record.contacted ? 'Escrito' : 'Marcar'}</span>
+                        <Check className="w-4 h-4 sm:w-3.5 sm:h-3.5" />
+                        <span className="hidden sm:inline">
+                          {record.contacted ? 'Escrito' : 'Marcar'}
+                        </span>
                       </button>
 
-                      {isConfirmingDelete ? (
-                        <div className="inline-flex items-center gap-1.5">
+                      <a
+                        href={buildWhatsappUrl(record)}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        aria-label={`Escribir por WhatsApp a ${record.fullName}`}
+                        title="Abrir WhatsApp"
+                        className={`min-w-[40px] min-h-[40px] sm:min-h-[38px] sm:px-3.5 inline-flex items-center justify-center gap-1.5 text-xs font-semibold uppercase tracking-[0.1em] transition-colors whitespace-nowrap ${
+                          record.contacted
+                            ? 'border border-white/20 text-[#D4D4CE] hover:bg-white hover:text-[#000000]'
+                            : 'bg-[#FFFFFF] hover:bg-[#E8E8E3] text-[#000000]'
+                        }`}
+                      >
+                        <MessageCircle className="w-4 h-4 shrink-0" />
+                        <span className="hidden sm:inline">WhatsApp</span>
+                      </a>
+
+                      {/* Desktop inline delete */}
+                      <div className="hidden sm:flex items-center">
+                        {isConfirmingDelete ? (
+                          <div className="inline-flex items-center gap-1">
+                            <button
+                              type="button"
+                              disabled={isBusy}
+                              onClick={() => void handleDelete(record.id)}
+                              className="min-h-[38px] px-2.5 bg-[#FCA5A5] text-[#000000] font-mono text-[10.5px] font-semibold uppercase tracking-[0.08em] cursor-pointer disabled:opacity-50"
+                            >
+                              Borrar
+                            </button>
+                            <button
+                              type="button"
+                              disabled={isBusy}
+                              onClick={() => setConfirmDeleteId(null)}
+                              className="min-h-[38px] px-2.5 border border-white/25 text-[#F4F4F0] font-mono text-[10.5px] uppercase tracking-[0.08em] cursor-pointer"
+                            >
+                              No
+                            </button>
+                          </div>
+                        ) : (
                           <button
                             type="button"
                             disabled={isBusy}
-                            onClick={() => void handleDelete(record.id)}
-                            className="min-h-[44px] px-3 bg-[#FCA5A5] text-[#000000] font-mono text-[11px] font-semibold uppercase tracking-[0.1em] cursor-pointer disabled:opacity-50"
+                            onClick={() => setConfirmDeleteId(record.id)}
+                            aria-label={`Eliminar inscripción de ${record.fullName}`}
+                            className="min-w-[38px] min-h-[38px] inline-flex items-center justify-center border border-white/[0.12] hover:border-[#FCA5A5]/70 text-[#8E8E88] hover:text-[#FCA5A5] transition-colors cursor-pointer disabled:opacity-50"
                           >
-                            Borrar
+                            <Trash2 className="w-3.5 h-3.5" />
                           </button>
-                          <button
-                            type="button"
-                            disabled={isBusy}
-                            onClick={() => setConfirmDeleteId(null)}
-                            className="min-h-[44px] px-3 border border-white/25 text-[#F4F4F0] font-mono text-[11px] uppercase tracking-[0.1em] cursor-pointer"
-                          >
-                            No
-                          </button>
-                        </div>
-                      ) : (
-                        <button
-                          type="button"
-                          disabled={isBusy}
-                          onClick={() => setConfirmDeleteId(record.id)}
-                          aria-label={`Eliminar inscripción de ${record.fullName}`}
-                          className="min-w-[44px] min-h-[44px] inline-flex items-center justify-center border border-white/15 hover:border-[#FCA5A5]/70 text-[#A3A39E] hover:text-[#FCA5A5] transition-colors cursor-pointer disabled:opacity-50"
-                        >
-                          <Trash2 className="w-4 h-4" />
-                        </button>
-                      )}
+                        )}
+                      </div>
                     </div>
                   </div>
-                </article>
+
+                  {/* Mobile Expandable Details Drawer */}
+                  {isExpanded && (
+                    <div className="sm:hidden border-t border-white/[0.08] bg-[#141413] px-3 py-2.5 flex items-center justify-between gap-3">
+                      <div className="min-w-0 space-y-0.5 font-mono text-[10.5px] text-[#A3A39E]">
+                        <p className="uppercase tracking-[0.12em] text-[#F4F4F0]/90 truncate">
+                          {record.destination}
+                        </p>
+                        <p className="tabular-nums">{formatDate(record)}</p>
+                      </div>
+
+                      <div className="flex items-center gap-1.5 shrink-0">
+                        <button
+                          type="button"
+                          onClick={() => void handleCopyNumber(record)}
+                          className="min-h-[38px] px-2.5 inline-flex items-center gap-1.5 border border-white/20 text-[#F4F4F0] font-mono text-[10.5px] uppercase tracking-[0.08em] cursor-pointer"
+                        >
+                          <Copy className="w-3.5 h-3.5" />
+                          <span>{isCopied ? 'Copiado' : 'Copiar'}</span>
+                        </button>
+
+                        {isConfirmingDelete ? (
+                          <>
+                            <button
+                              type="button"
+                              disabled={isBusy}
+                              onClick={() => void handleDelete(record.id)}
+                              className="min-h-[38px] px-2.5 bg-[#FCA5A5] text-[#000000] font-mono text-[10.5px] font-semibold uppercase tracking-[0.08em] cursor-pointer disabled:opacity-50"
+                            >
+                              Borrar
+                            </button>
+                            <button
+                              type="button"
+                              disabled={isBusy}
+                              onClick={() => setConfirmDeleteId(null)}
+                              className="min-h-[38px] px-2 border border-white/25 text-[#F4F4F0] font-mono text-[10.5px] uppercase tracking-[0.08em] cursor-pointer"
+                            >
+                              No
+                            </button>
+                          </>
+                        ) : (
+                          <button
+                            type="button"
+                            disabled={isBusy}
+                            onClick={() => setConfirmDeleteId(record.id)}
+                            aria-label={`Eliminar inscripción de ${record.fullName}`}
+                            className="min-w-[38px] min-h-[38px] inline-flex items-center justify-center border border-white/20 hover:border-[#FCA5A5]/70 text-[#A3A39E] hover:text-[#FCA5A5] transition-colors cursor-pointer disabled:opacity-50"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                  )}
+                </li>
               );
             })}
-          </div>
+          </ul>
         )}
       </main>
     </div>
