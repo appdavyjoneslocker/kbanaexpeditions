@@ -186,27 +186,25 @@ export function RegistrationSection({
       whatsapp: values.whatsapp.trim(),
     };
     const fullWhatsapp = buildFullWhatsapp(selectedCountry, cleanSubmission.whatsapp);
-    const waDigits = fullWhatsapp.replace(/[^\d]/g, '');
 
     setErrors({});
     setSubmitError(null);
     setIsSubmitting(true);
 
+    const controller = new AbortController();
+    const timeoutId = window.setTimeout(() => controller.abort(), 10000);
+
     try {
-      const formData = new FormData();
-      formData.append('Nombre completo', cleanSubmission.fullName);
-      formData.append('WhatsApp', fullWhatsapp);
-      if (waDigits.length >= 8) {
-        formData.append('Abrir chat', `https://wa.me/${waDigits}`);
-      }
-      formData.append('Destino de interés', selectedDestination);
-      formData.append(
+      const payload = new URLSearchParams();
+      payload.append('Nombre completo', cleanSubmission.fullName);
+      payload.append('WhatsApp', fullWhatsapp);
+      payload.append('Destino de interés', selectedDestination);
+      payload.append(
         '_subject',
         `Nueva preinscripción KBANA — ${selectedDestination} (${cleanSubmission.fullName})`
       );
-      formData.append('_template', 'table');
-      formData.append('_captcha', 'false');
-      formData.append('_url', window.location.origin);
+      payload.append('_template', 'table');
+      payload.append('_captcha', 'false');
 
       const response = await fetch(FORMSUBMIT_ENDPOINT, {
         method: 'POST',
@@ -214,7 +212,8 @@ export function RegistrationSection({
           Accept: 'application/json',
         },
         referrerPolicy: 'no-referrer-when-downgrade',
-        body: formData,
+        body: payload,
+        signal: controller.signal,
       });
 
       const data = (await response.json().catch(() => null)) as {
@@ -245,11 +244,18 @@ export function RegistrationSection({
       }
 
       setIsModalOpen(true);
-    } catch {
-      setSubmitError(
-        'No pudimos enviar tus datos en este momento. Revisá tu conexión e intentá nuevamente.'
-      );
+    } catch (err) {
+      if (err instanceof DOMException && err.name === 'AbortError') {
+        setSubmitError(
+          'El envío está tardando más de lo normal. Intentá nuevamente en unos segundos.'
+        );
+      } else {
+        setSubmitError(
+          'No pudimos enviar tus datos en este momento. Revisá tu conexión e intentá nuevamente.'
+        );
+      }
     } finally {
+      window.clearTimeout(timeoutId);
       setIsSubmitting(false);
     }
   };
