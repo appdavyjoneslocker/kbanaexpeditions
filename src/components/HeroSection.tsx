@@ -215,14 +215,15 @@ export function HeroSection({
       {/* Main Hero Copy */}
       <div
         ref={copyRef}
-        className="relative z-10 w-full max-w-[1360px] mx-auto px-6 sm:px-8 pb-12 sm:pb-16 lg:pb-20 pt-24 sm:pt-28 will-change-transform"
+        className="relative z-10 w-full max-w-[1360px] mx-auto px-5 sm:px-8 pb-12 sm:pb-16 lg:pb-20 pt-24 sm:pt-28 will-change-transform"
       >
-        <div className="max-w-3xl">
-          <h1 className="kbana-type text-[#FFFFFF] text-[clamp(2.25rem,6.2vw,5rem)] leading-[0.98] [text-wrap:balance] mb-8 sm:mb-10">
-            {BRAND_COPY.heroHeadline}
+        <div className="mx-auto max-w-4xl text-center">
+          <h1 className="kbana-type text-[#FFFFFF] text-[clamp(1.38rem,5.2vw,4.5rem)] leading-[1.04] mb-8 sm:mb-10">
+            <span className="block whitespace-nowrap">No sabemos</span>
+            <span className="block whitespace-nowrap">quedarnos quietos</span>
           </h1>
 
-          <div className="flex flex-col sm:flex-row sm:items-center gap-4 sm:gap-7">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-center gap-4 sm:gap-7">
             <button
               type="button"
               onClick={onRegisterClick}
@@ -235,7 +236,7 @@ export function HeroSection({
             <button
               type="button"
               onClick={onExploreClick}
-              className="inline-flex items-center justify-center sm:justify-start gap-2 min-h-[44px] text-xs sm:text-sm font-medium uppercase tracking-[0.14em] text-[#F4F4F0]/85 hover:text-[#FFFFFF] underline underline-offset-8 decoration-white/35 hover:decoration-white transition-colors py-3 cursor-pointer"
+              className="inline-flex items-center justify-center gap-2 min-h-[44px] text-xs sm:text-sm font-medium uppercase tracking-[0.14em] text-[#F4F4F0]/85 hover:text-[#FFFFFF] underline underline-offset-8 decoration-white/35 hover:decoration-white transition-colors py-3 cursor-pointer"
             >
               <span>Ver próximas expediciones ↓</span>
             </button>

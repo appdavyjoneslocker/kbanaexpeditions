@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from 'react';
 import { Menu, Minus, Plus, X } from 'lucide-react';
 import { BRAND_COPY, BRAND_IMAGES } from '../config/brand';
 import {
-  EXPERIENCE_PILLARS,
   FAQ_ITEMS,
   UPCOMING_EXPEDITIONS,
 } from '../config/expeditions';
@@ -24,7 +23,6 @@ interface ProposalEditorialBWProps {
 
 const NAV_LINKS = [
   { label: 'Expediciones', href: '#expediciones' },
-  { label: 'La Experiencia', href: '#experiencia' },
   { label: 'Comunidad', href: '#comunidad' },
   { label: 'FAQ', href: '#faq' },
   { label: 'Inscripción', href: '#inscripcion' },
@@ -307,13 +305,14 @@ export function ProposalEditorialBW({
             />
           </div>
 
-          <div className="relative z-10 w-full max-w-[1360px] mx-auto px-6 sm:px-8 pb-12 sm:pb-16 lg:pb-20 pt-24 sm:pt-28">
-            <div className="max-w-3xl">
-              <h1 className="kbana-type text-white text-[clamp(2.25rem,6.2vw,5rem)] leading-[0.98] [text-wrap:balance] mb-8 sm:mb-10">
-                {BRAND_COPY.heroHeadline}
+          <div className="relative z-10 w-full max-w-[1360px] mx-auto px-5 sm:px-8 pb-12 sm:pb-16 lg:pb-20 pt-24 sm:pt-28">
+            <div className="mx-auto max-w-4xl text-center">
+              <h1 className="kbana-type text-white text-[clamp(1.38rem,5.2vw,4.5rem)] leading-[1.04] mb-8 sm:mb-10">
+                <span className="block whitespace-nowrap">No sabemos</span>
+                <span className="block whitespace-nowrap">quedarnos quietos</span>
               </h1>
 
-              <div className="flex flex-col sm:flex-row sm:items-center gap-4 sm:gap-7">
+              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-center gap-4 sm:gap-7">
                 <button
                   type="button"
                   onClick={() => scrollToRegistration('Mar Rojo')}
@@ -325,7 +324,7 @@ export function ProposalEditorialBW({
                 <button
                   type="button"
                   onClick={() => scrollToSection('expediciones')}
-                  className="inline-flex items-center justify-center sm:justify-start gap-2 min-h-[44px] text-xs sm:text-sm font-medium uppercase tracking-[0.14em] text-white/85 hover:text-white underline underline-offset-8 decoration-white/40 hover:decoration-white transition-colors py-3 cursor-pointer"
+                  className="inline-flex items-center justify-center gap-2 min-h-[44px] text-xs sm:text-sm font-medium uppercase tracking-[0.14em] text-white/85 hover:text-white underline underline-offset-8 decoration-white/40 hover:decoration-white transition-colors py-3 cursor-pointer"
                 >
                   <span>Ver próximas expediciones ↓</span>
                 </button>
@@ -341,26 +340,19 @@ export function ProposalEditorialBW({
         >
           <div className="max-w-[1360px] mx-auto px-6 py-10 sm:px-8 sm:py-18 lg:py-22">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-16 items-start">
-              <div className="lg:col-span-5 min-w-0 space-y-4 sm:space-y-5">
+              <div className="lg:col-span-5 min-w-0">
                 <h2 className="kbana-type text-[#0A0A0A] text-[clamp(1.85rem,4vw,3.35rem)] leading-[1.04] [text-wrap:balance]">
                   ¿Quiénes somos?
                 </h2>
-                <p className="kbana-script text-xl sm:text-2xl text-[#636360]">
-                  {BRAND_COPY.manifestoTagline}
-                </p>
               </div>
 
-              <div className="lg:col-span-7 min-w-0 space-y-5 sm:space-y-6 text-base sm:text-lg leading-relaxed text-[#262626]">
-                <p className="text-lg sm:text-xl font-medium leading-snug text-[#0A0A0A]">
-                  {BRAND_COPY.manifestoIntro}
-                </p>
-                <p className="kbana-script text-2xl sm:text-[1.75rem] leading-snug text-[#525252]">
-                  {BRAND_COPY.manifestoScript}
-                </p>
+              <div className="lg:col-span-7 min-w-0 space-y-5 font-body text-base sm:text-lg leading-relaxed text-[#262626]">
+                <p className="text-[#0A0A0A]">{BRAND_COPY.manifestoIntro}</p>
+                <p>{BRAND_COPY.manifestoScript}</p>
                 <p className="text-[#525252]">{BRAND_COPY.manifestoCommunity}</p>
                 <p>{BRAND_COPY.manifestoExpeditions}</p>
                 <p>{BRAND_COPY.manifestoMix}</p>
-                <p className="pt-4 border-t border-black/10 kbana-type text-base sm:text-xl leading-snug text-[#0A0A0A]">
+                <p className="pt-4 border-t border-black/10 font-semibold text-[#0A0A0A]">
                   {BRAND_COPY.manifestoClosing}
                 </p>
               </div>
@@ -388,64 +380,60 @@ export function ProposalEditorialBW({
               </p>
             </div>
 
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div className="grid grid-cols-1 lg:grid-cols-2 lg:grid-rows-[auto_auto_1fr_auto_auto] gap-x-6 gap-y-6 lg:gap-y-0">
               {UPCOMING_EXPEDITIONS.map((expedition) => (
                 <article
                   key={expedition.number}
-                  className="bg-[#FFFFFF] border border-black/[0.12] border-t-2 border-t-[#0A0A0A] p-5 sm:p-8 lg:p-10 flex flex-col justify-between gap-6 sm:gap-7"
+                  className="bg-[#FFFFFF] border border-black/[0.12] border-t-2 border-t-[#0A0A0A] p-5 sm:p-8 lg:p-10 flex flex-col gap-5 lg:row-span-5 lg:grid lg:grid-rows-subgrid lg:gap-y-6"
                 >
-                  <div className="space-y-5">
-                    <div className="space-y-2">
-                      <h3 className="kbana-type text-[1.65rem] sm:text-[1.95rem] text-[#0A0A0A] leading-[1.06] [text-wrap:balance]">
-                        {expedition.title}
-                      </h3>
-                      <p className="font-mono text-[11px] sm:text-xs uppercase tracking-[0.14em] text-[#636360] leading-relaxed">
-                        {expedition.subtitle}
-                      </p>
-                    </div>
-
-                    <div className="-mx-5 sm:-mx-8 lg:-mx-10 px-5 sm:px-8 lg:px-10 py-3.5 bg-[#0A0A0A]/[0.03] border-y border-black/10 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1">
-                      <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#636360]">
-                        Fecha tentativa
-                      </span>
-                      <span className="text-base sm:text-[1.05rem] font-semibold text-[#0A0A0A] tabular-nums">
-                        {expedition.date}
-                      </span>
-                    </div>
-
-                    <p className="text-[15px] sm:text-base text-[#525252] leading-[1.6]">
-                      {expedition.description}
+                  <div className="space-y-2 self-start">
+                    <h3 className="kbana-type text-[1.65rem] sm:text-[1.95rem] text-[#0A0A0A] leading-[1.06] [text-wrap:balance]">
+                      {expedition.title}
+                    </h3>
+                    <p className="font-mono text-[11px] sm:text-xs uppercase tracking-[0.14em] text-[#636360] leading-relaxed">
+                      {expedition.subtitle}
                     </p>
                   </div>
 
-                  <div className="space-y-6">
-                    <div className="divide-y divide-black/[0.08] border-t border-black/10">
-                      {expedition.specs.map((spec) => (
-                        <div
-                          key={spec.label}
-                          className="py-3.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 sm:gap-4"
-                        >
-                          <span className="font-mono uppercase tracking-[0.12em] text-[11px] sm:text-xs text-[#636360]">
-                            {spec.label}
-                          </span>
-                          <span className="text-sm sm:text-base text-[#0A0A0A] font-medium sm:text-right">
-                            {spec.value}
-                          </span>
-                        </div>
-                      ))}
-                    </div>
+                  <div className="-mx-5 sm:-mx-8 lg:-mx-10 px-5 sm:px-8 lg:px-10 py-3.5 bg-[#0A0A0A]/[0.03] border-y border-black/10 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 self-stretch">
+                    <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#636360]">
+                      Fecha tentativa
+                    </span>
+                    <span className="text-base sm:text-[1.05rem] font-semibold text-[#0A0A0A] tabular-nums">
+                      {expedition.date}
+                    </span>
+                  </div>
 
-                    <div className="pt-1">
-                      <button
-                        type="button"
-                        onClick={() => scrollToRegistration(expedition.targetDestination)}
-                        aria-label={`${expedition.ctaLabel} sobre ${expedition.title}`}
-                        className="group w-full min-h-[52px] inline-flex items-center justify-center gap-3 bg-[#0A0A0A] hover:bg-[#262626] active:scale-[0.99] text-[#FFFFFF] border border-[#0A0A0A] hover:border-[#262626] text-[11px] sm:text-xs font-semibold uppercase tracking-[0.12em] sm:tracking-[0.14em] px-5 sm:px-7 py-3.5 whitespace-nowrap transition-all duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0A0A0A] focus-visible:ring-offset-2 focus-visible:ring-offset-[#FFFFFF]"
+                  <p className="text-[15px] sm:text-base text-[#525252] leading-[1.6] self-start">
+                    {expedition.description}
+                  </p>
+
+                  <div className="divide-y divide-black/[0.08] border-t border-black/10 self-stretch flex flex-col justify-start">
+                    {expedition.specs.map((spec) => (
+                      <div
+                        key={spec.label}
+                        className="py-3.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 sm:gap-4"
                       >
-                        <span>{expedition.ctaLabel}</span>
-                        <MinimalArrow className="text-current shrink-0" />
-                      </button>
-                    </div>
+                        <span className="font-mono uppercase tracking-[0.12em] text-[11px] sm:text-xs text-[#636360]">
+                          {spec.label}
+                        </span>
+                        <span className="text-sm sm:text-base text-[#0A0A0A] font-medium sm:text-right">
+                          {spec.value}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+
+                  <div className="pt-1 self-end">
+                    <button
+                      type="button"
+                      onClick={() => scrollToRegistration(expedition.targetDestination)}
+                      aria-label={`${expedition.ctaLabel} sobre ${expedition.title}`}
+                      className="group w-full min-h-[52px] inline-flex items-center justify-center gap-3 bg-[#0A0A0A] hover:bg-[#262626] active:scale-[0.99] text-[#FFFFFF] border border-[#0A0A0A] hover:border-[#262626] text-[11px] sm:text-xs font-semibold uppercase tracking-[0.12em] sm:tracking-[0.14em] px-5 sm:px-7 py-3.5 whitespace-nowrap transition-all duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0A0A0A] focus-visible:ring-offset-2 focus-visible:ring-offset-[#FFFFFF]"
+                    >
+                      <span>{expedition.ctaLabel}</span>
+                      <MinimalArrow className="text-current shrink-0" />
+                    </button>
                   </div>
                 </article>
               ))}
@@ -537,7 +525,7 @@ export function ProposalEditorialBW({
                   Comunidad · {INSTAGRAM_HANDLE}
                 </p>
                 <h2 className="kbana-type text-[#0A0A0A] text-[clamp(1.6rem,3.4vw,2.65rem)] leading-[1.08] [text-wrap:balance]">
-                  Seguí el diario de a bordo en tiempo real.
+                  Formá parte de nuestra comunidad.
                 </h2>
                 <p className="text-sm sm:text-base text-[#525252] leading-relaxed">
                   Crónicas de viaje, videos bajo el agua y adelantos de las próximas rutas antes de abrir la lista pública.
@@ -637,50 +625,6 @@ export function ProposalEditorialBW({
           alt="Explorando dunas al atardecer — KBANA Expeditions"
           objectPosition="object-[50%_40%]"
         />
-
-        {/* Experience Section */}
-        <section
-          id="experiencia"
-          className="scroll-mt-16 bg-[#F6F6F3] border-t border-black/10 px-6 py-10 sm:px-8 sm:py-18 lg:py-22"
-        >
-          <div className="max-w-[1360px] mx-auto space-y-10 sm:space-y-14">
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-16 items-end">
-              <div className="lg:col-span-7 space-y-3">
-                <p className="font-mono uppercase tracking-[0.16em] text-xs text-[#636360]">
-                  La experiencia KBANA · Cómo viajamos
-                </p>
-                <h2 className="kbana-type text-[#0A0A0A] text-[clamp(1.65rem,3.4vw,2.75rem)] leading-[1.08] [text-wrap:balance]">
-                  Buceo real, ritmo de barco y cero fricción logística.
-                </h2>
-              </div>
-              <div className="lg:col-span-5">
-                <p className="kbana-script text-xl sm:text-2xl text-[#636360]">
-                  Salir · Explorar · Competir · Bailar · Conocer gente
-                </p>
-              </div>
-            </div>
-
-            {/* 3 Pillars */}
-            <div className="grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-black/10 border-t border-b border-black/12">
-              {EXPERIENCE_PILLARS.map((pillar) => (
-                <div
-                  key={pillar.number}
-                  className="py-6 sm:py-8 md:px-7 first:md:pl-0 last:md:pr-0 space-y-2.5"
-                >
-                  <p className="font-mono uppercase tracking-[0.15em] text-xs text-[#636360] tabular-nums">
-                    Pilar {pillar.number}
-                  </p>
-                  <h3 className="kbana-type text-base sm:text-lg leading-[1.2] text-[#0A0A0A]">
-                    {pillar.title}
-                  </h3>
-                  <p className="text-sm text-[#525252] leading-relaxed">
-                    {pillar.description}
-                  </p>
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
       </main>
 
       {/* High-contrast dark footer */}

@@ -15,29 +15,22 @@ export function AboutManifesto() {
     >
       <div className="max-w-[1360px] mx-auto px-6 py-10 sm:px-8 sm:py-18 lg:py-22">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-16 items-start">
-          <Reveal className="lg:col-span-5 min-w-0 space-y-4 sm:space-y-5">
+          <Reveal className="lg:col-span-5 min-w-0">
             <h2 className="kbana-type text-[#F4F4F0] text-[clamp(1.85rem,4vw,3.35rem)] leading-[1.04] [text-wrap:balance]">
               ¿Quiénes somos?
             </h2>
-            <p className="kbana-script text-xl sm:text-2xl text-[#A3A39E]">
-              {BRAND_COPY.manifestoTagline}
-            </p>
           </Reveal>
 
           <Reveal
             delayMs={80}
-            className="lg:col-span-7 min-w-0 space-y-5 sm:space-y-6 text-base sm:text-lg leading-relaxed text-[#F4F4F0]/88"
+            className="lg:col-span-7 min-w-0 space-y-5 font-body text-base sm:text-lg leading-relaxed text-[#F4F4F0]/88"
           >
-            <p className="text-lg sm:text-xl font-medium leading-snug text-[#F4F4F0]">
-              {BRAND_COPY.manifestoIntro}
-            </p>
-            <p className="kbana-script text-2xl sm:text-[1.75rem] leading-snug text-[#F4F4F0]/80">
-              {BRAND_COPY.manifestoScript}
-            </p>
+            <p className="text-[#F4F4F0]">{BRAND_COPY.manifestoIntro}</p>
+            <p>{BRAND_COPY.manifestoScript}</p>
             <p className="text-[#A3A39E]">{BRAND_COPY.manifestoCommunity}</p>
             <p>{BRAND_COPY.manifestoExpeditions}</p>
             <p>{BRAND_COPY.manifestoMix}</p>
-            <p className="pt-4 border-t border-white/[0.12] kbana-type text-base sm:text-xl leading-snug text-[#FFFFFF]">
+            <p className="pt-4 border-t border-white/[0.12] font-semibold text-[#FFFFFF]">
               {BRAND_COPY.manifestoClosing}
             </p>
           </Reveal>

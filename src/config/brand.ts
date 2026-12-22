@@ -18,6 +18,5 @@ export const BRAND_COPY = {
   manifestoMix:
     'Creamos viajes que mezclan aventura, deporte, naturaleza y vida social. Destinos increíbles, experiencias fuera de lo común y una comunidad de gente que comparte las mismas ganas de estar allá afuera.',
   manifestoClosing: 'No viajamos para desconectar, sino para conectar.',
-  manifestoTagline: 'Diseñado para perderse, no para encajar.',
   actionWords: ['Salir.', 'Explorar.', 'Competir.', 'Bailar.'] as const,
 } as const;

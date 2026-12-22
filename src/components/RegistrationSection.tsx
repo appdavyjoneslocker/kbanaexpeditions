@@ -1,9 +1,8 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { Loader2, X } from 'lucide-react';
+import { ChevronDown, Loader2, X } from 'lucide-react';
 import { MinimalArrow } from './MinimalArrow';
 import { Reveal } from './Reveal';
 
-export type ContactChannel = 'WhatsApp' | 'Mail' | 'Instagram';
 export type Destination2027 = 'Mar Rojo' | 'Raja Ampat' | 'Puedo ir a los dos';
 
 interface RegistrationSectionProps {
@@ -12,28 +11,67 @@ interface RegistrationSectionProps {
   theme?: 'dark' | 'light';
 }
 
+interface CountryOption {
+  code: string;
+  label: string;
+  dial: string;
+  flag: string;
+  placeholder: string;
+}
+
+const COUNTRY_OPTIONS: CountryOption[] = [
+  { code: 'ES', label: 'España', dial: '+34', flag: '🇪🇸', placeholder: '612 345 678' },
+  { code: 'AR', label: 'Argentina', dial: '+54 9', flag: '🇦🇷', placeholder: '11 2345 6789' },
+  { code: 'MX', label: 'México', dial: '+52', flag: '🇲🇽', placeholder: '55 1234 5678' },
+  { code: 'CL', label: 'Chile', dial: '+56', flag: '🇨🇱', placeholder: '9 1234 5678' },
+  { code: 'CO', label: 'Colombia', dial: '+57', flag: '🇨🇴', placeholder: '300 123 4567' },
+  { code: 'UY', label: 'Uruguay', dial: '+598', flag: '🇺🇾', placeholder: '91 234 567' },
+  { code: 'PE', label: 'Perú', dial: '+51', flag: '🇵🇪', placeholder: '912 345 678' },
+  { code: 'EC', label: 'Ecuador', dial: '+593', flag: '🇪🇨', placeholder: '99 123 4567' },
+  { code: 'CR', label: 'Costa Rica', dial: '+506', flag: '🇨🇷', placeholder: '8123 4567' },
+  { code: 'PA', label: 'Panamá', dial: '+507', flag: '🇵🇦', placeholder: '6123 4567' },
+  { code: 'US', label: 'EE. UU.', dial: '+1', flag: '🇺🇸', placeholder: '305 123 4567' },
+  { code: 'PT', label: 'Portugal', dial: '+351', flag: '🇵🇹', placeholder: '912 345 678' },
+  { code: 'IT', label: 'Italia', dial: '+39', flag: '🇮🇹', placeholder: '312 345 6789' },
+  { code: 'FR', label: 'Francia', dial: '+33', flag: '🇫🇷', placeholder: '6 12 34 56 78' },
+  { code: 'GB', label: 'Reino Unido', dial: '+44', flag: '🇬🇧', placeholder: '7700 900123' },
+  { code: 'DE', label: 'Alemania', dial: '+49', flag: '🇩🇪', placeholder: '151 23456789' },
+  { code: 'OTHER', label: 'Otro país', dial: '+', flag: '🌍', placeholder: '+31 6 1234 5678' },
+];
+
 interface FormValues {
   fullName: string;
-  channel: ContactChannel;
-  contact: string;
-  destination: Destination2027;
+  countryCode: string;
+  whatsapp: string;
 }
 
 interface FormErrors {
   fullName?: string;
-  contact?: string;
+  whatsapp?: string;
 }
 
-const CONTACT_CHANNELS: ContactChannel[] = ['WhatsApp', 'Mail', 'Instagram'];
-const DESTINATIONS_2027: Destination2027[] = [
-  'Mar Rojo',
-  'Raja Ampat',
-  'Puedo ir a los dos',
-];
-
-const STORAGE_KEY = 'kbana_registration_v1';
+const DEFAULT_COUNTRY_CODE = 'ES';
+const STORAGE_KEY = 'kbana_registration_v3';
 const RECIPIENT_EMAIL = 'kbanaexpeditionsweb@gmail.com';
 const FORMSUBMIT_ENDPOINT = `https://formsubmit.co/ajax/${RECIPIENT_EMAIL}`;
+
+function getCountry(code: string): CountryOption {
+  return (
+    COUNTRY_OPTIONS.find((item) => item.code === code) ?? COUNTRY_OPTIONS[0]
+  );
+}
+
+function buildFullWhatsapp(country: CountryOption, rawNumber: string): string {
+  const cleaned = rawNumber.trim().replace(/\s+/g, ' ');
+  if (!cleaned) return '';
+  if (cleaned.startsWith('+')) {
+    return cleaned;
+  }
+  if (country.code === 'OTHER') {
+    return `+${cleaned.replace(/^\+*/, '')}`;
+  }
+  return `${country.dial} ${cleaned}`;
+}
 
 export function RegistrationSection({
   selectedDestination = 'Mar Rojo',
@@ -44,23 +82,17 @@ export function RegistrationSection({
 
   const [values, setValues] = useState<FormValues>({
     fullName: '',
-    channel: 'WhatsApp',
-    contact: '',
-    destination: selectedDestination,
+    countryCode: DEFAULT_COUNTRY_CODE,
+    whatsapp: '',
   });
   const [errors, setErrors] = useState<FormErrors>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const nameInputRef = useRef<HTMLInputElement>(null);
-  const contactInputRef = useRef<HTMLInputElement>(null);
+  const whatsappInputRef = useRef<HTMLInputElement>(null);
 
-  useEffect(() => {
-    setValues((prev) => ({
-      ...prev,
-      destination: selectedDestination,
-    }));
-  }, [selectedDestination]);
+  const selectedCountry = getCountry(values.countryCode);
 
   useEffect(() => {
     if (focusTrigger > 0 && !isModalOpen) {
@@ -75,12 +107,17 @@ export function RegistrationSection({
     try {
       const saved = window.localStorage.getItem(STORAGE_KEY);
       if (saved) {
-        const parsed = JSON.parse(saved) as FormValues;
-        if (parsed.fullName || parsed.contact) {
-          setValues((prev) => ({
-            ...prev,
-            ...parsed,
-          }));
+        const parsed = JSON.parse(saved) as Partial<FormValues>;
+        if (parsed.fullName || parsed.whatsapp || parsed.countryCode) {
+          setValues({
+            fullName: parsed.fullName ?? '',
+            countryCode:
+              parsed.countryCode &&
+              COUNTRY_OPTIONS.some((c) => c.code === parsed.countryCode)
+                ? parsed.countryCode
+                : DEFAULT_COUNTRY_CODE,
+            whatsapp: parsed.whatsapp ?? '',
+          });
         }
       }
     } catch {
@@ -106,44 +143,21 @@ export function RegistrationSection({
     };
   }, [isModalOpen]);
 
-  const contactPlaceholder = {
-    WhatsApp: 'Ej. +54 9 11 2345 6789',
-    Mail: 'Ej. nombre@correo.com',
-    Instagram: 'Ej. @tu_usuario',
-  }[values.channel];
-
-  const contactAutoComplete = {
-    WhatsApp: 'tel',
-    Mail: 'email',
-    Instagram: 'username',
-  }[values.channel];
-
   const validate = (): FormErrors => {
     const nextErrors: FormErrors = {};
     const trimmedName = values.fullName.trim();
-    const trimmedContact = values.contact.trim();
+    const trimmedWhatsapp = values.whatsapp.trim();
 
     if (trimmedName.length < 2) {
       nextErrors.fullName = 'Ingresá tu nombre completo.';
     }
 
-    if (!trimmedContact) {
-      nextErrors.contact = 'Ingresá un contacto válido para poder escribirte.';
-    } else if (values.channel === 'Mail') {
-      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-      if (!emailRegex.test(trimmedContact)) {
-        nextErrors.contact = 'Revisá el formato del correo electrónico.';
-      }
-    } else if (values.channel === 'WhatsApp') {
-      const digitsOnly = trimmedContact.replace(/[^\d]/g, '');
-      if (digitsOnly.length < 8) {
-        nextErrors.contact =
-          'Incluí el código de país y un número de teléfono válido.';
-      }
-    } else if (values.channel === 'Instagram') {
-      if (trimmedContact.length < 2) {
-        nextErrors.contact = 'Indicá tu usuario de Instagram.';
-      }
+    const digitsOnly = trimmedWhatsapp.replace(/[^\d]/g, '');
+    const minDigits =
+      values.countryCode === 'OTHER' || trimmedWhatsapp.startsWith('+') ? 8 : 7;
+
+    if (!trimmedWhatsapp || digitsOnly.length < minDigits) {
+      nextErrors.whatsapp = 'Ingresá un número de WhatsApp válido.';
     }
 
     return nextErrors;
@@ -159,18 +173,20 @@ export function RegistrationSection({
       if (validationErrors.fullName) {
         nameInputRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
         nameInputRef.current?.focus({ preventScroll: true });
-      } else if (validationErrors.contact) {
-        contactInputRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        contactInputRef.current?.focus({ preventScroll: true });
+      } else if (validationErrors.whatsapp) {
+        whatsappInputRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        whatsappInputRef.current?.focus({ preventScroll: true });
       }
       return;
     }
 
     const cleanSubmission: FormValues = {
-      ...values,
       fullName: values.fullName.trim(),
-      contact: values.contact.trim(),
+      countryCode: values.countryCode,
+      whatsapp: values.whatsapp.trim(),
     };
+    const fullWhatsapp = buildFullWhatsapp(selectedCountry, cleanSubmission.whatsapp);
+    const waDigits = fullWhatsapp.replace(/[^\d]/g, '');
 
     setErrors({});
     setSubmitError(null);
@@ -179,20 +195,18 @@ export function RegistrationSection({
     try {
       const formData = new FormData();
       formData.append('Nombre completo', cleanSubmission.fullName);
-      formData.append('Canal de contacto preferido', cleanSubmission.channel);
-      formData.append('Contacto', cleanSubmission.contact);
-      formData.append('Destino 2027', cleanSubmission.destination);
+      formData.append('WhatsApp', fullWhatsapp);
+      if (waDigits.length >= 8) {
+        formData.append('Abrir chat', `https://wa.me/${waDigits}`);
+      }
+      formData.append('Destino de interés', selectedDestination);
       formData.append(
         '_subject',
-        `Nueva preinscripción KBANA — ${cleanSubmission.destination} (${cleanSubmission.fullName})`
+        `Nueva preinscripción KBANA — ${selectedDestination} (${cleanSubmission.fullName})`
       );
       formData.append('_template', 'table');
       formData.append('_captcha', 'false');
       formData.append('_url', window.location.origin);
-
-      if (cleanSubmission.channel === 'Mail') {
-        formData.append('_replyto', cleanSubmission.contact);
-      }
 
       const response = await fetch(FORMSUBMIT_ENDPOINT, {
         method: 'POST',
@@ -240,16 +254,20 @@ export function RegistrationSection({
     }
   };
 
+  const whatsappDigits = values.whatsapp.replace(/[^\d]/g, '');
+  const minDigitsForProgress =
+    values.countryCode === 'OTHER' || values.whatsapp.trim().startsWith('+')
+      ? 8
+      : 7;
+
   const completedSteps =
     (values.fullName.trim().length >= 2 ? 1 : 0) +
-    1 +
-    (values.contact.trim().length >= 2 ? 1 : 0) +
-    1;
+    (whatsappDigits.length >= minDigitsForProgress ? 1 : 0);
 
   const hasUserInput =
-    values.fullName.trim().length > 0 || values.contact.trim().length > 0;
+    values.fullName.trim().length > 0 || values.whatsapp.trim().length > 0;
 
-  const validateSingleField = (field: 'fullName' | 'contact') => {
+  const validateSingleField = (field: 'fullName' | 'whatsapp') => {
     const allErrors = validate();
     setErrors((prev) => ({
       ...prev,
@@ -260,9 +278,8 @@ export function RegistrationSection({
   const handleReset = () => {
     setValues({
       fullName: '',
-      channel: 'WhatsApp',
-      contact: '',
-      destination: 'Mar Rojo',
+      countryCode: DEFAULT_COUNTRY_CODE,
+      whatsapp: '',
     });
     setErrors({});
     setSubmitError(null);
@@ -279,25 +296,29 @@ export function RegistrationSection({
   };
 
   const borderClass = isLight ? 'border-black/[0.12]' : 'border-white/[0.12]';
-  const divideClass = isLight ? 'divide-black/[0.12]' : 'divide-white/[0.12]';
   const mutedText = isLight ? 'text-[#525252]' : 'text-[#A3A39E]';
   const primaryText = isLight ? 'text-[#0A0A0A]' : 'text-[#F4F4F0]';
   const progressBarColor = isLight ? 'bg-[#0A0A0A]' : 'bg-[#F4F4F0]';
-  const inputBase = isLight
-    ? 'bg-[#FFFFFF] text-[#0A0A0A] placeholder:text-[#737373] caret-[#0A0A0A]'
-    : 'bg-[#000000] text-[#F4F4F0] placeholder:text-[#A3A39E]/55 caret-[#F4F4F0]';
+  const fieldSurface = isLight ? 'bg-[#FFFFFF]' : 'bg-[#000000]';
+  const inputText = isLight
+    ? 'text-[#0A0A0A] placeholder:text-[#737373] caret-[#0A0A0A]'
+    : 'text-[#F4F4F0] placeholder:text-[#A3A39E]/70 caret-[#F4F4F0]';
   const inputBorderNormal = isLight
-    ? 'border-black/25 focus:border-[#0A0A0A]'
-    : 'border-white/[0.22] focus:border-[#F4F4F0]';
+    ? 'border-black/25 focus:border-[#0A0A0A] focus-within:border-[#0A0A0A]'
+    : 'border-white/[0.22] focus:border-[#F4F4F0] focus-within:border-[#F4F4F0]';
   const inputBorderError = isLight
-    ? 'border-red-600 focus:border-red-700'
-    : 'border-[#FCA5A5]/70 focus:border-[#FCA5A5]';
+    ? 'border-red-600 focus:border-red-700 focus-within:border-red-700'
+    : 'border-[#FCA5A5]/70 focus:border-[#FCA5A5] focus-within:border-[#FCA5A5]';
+  const dividerRight = isLight ? 'border-r-black/15' : 'border-r-white/[0.18]';
   const errorText = isLight ? 'text-red-600' : 'text-[#FCA5A5]';
+  const optionStyle = isLight
+    ? 'bg-[#FFFFFF] text-[#0A0A0A]'
+    : 'bg-[#111110] text-[#F4F4F0]';
 
   return (
     <section
       id="inscripcion"
-      className={`relative scroll-mt-16 border-t px-6 py-10 sm:px-8 sm:py-18 lg:py-22 ${
+      className={`relative scroll-mt-16 border-t px-6 py-12 sm:px-8 sm:py-18 lg:py-22 ${
         isLight
           ? 'bg-[#FFFFFF] text-[#0A0A0A] border-black/10 theme-light'
           : 'bg-[#000000] text-[#F4F4F0] border-white/[0.12]'
@@ -307,12 +328,12 @@ export function RegistrationSection({
       <div className="max-w-[1360px] mx-auto">
         {/* Header */}
         <Reveal className={`relative pb-6 sm:pb-10 border-b ${borderClass}`}>
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-8 lg:gap-12 items-end">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-8 lg:gap-12 items-end">
             <div className="lg:col-span-7 min-w-0">
               <h2
                 className={`kbana-type text-[clamp(1.75rem,3.6vw,3rem)] leading-[1.08] [text-wrap:balance] ${primaryText}`}
               >
-                El próximo destino empieza acá
+                Enterate antes que nadie
               </h2>
             </div>
             <div className="lg:col-span-5 min-w-0">
@@ -321,7 +342,7 @@ export function RegistrationSection({
                   isLight ? 'text-[#262626]' : 'text-[#F4F4F0]/85'
                 }`}
               >
-                ¿Mar Rojo o Raja Ampat? Dejanos tu contacto y te contamos cuándo y dónde nos vamos a bucear.
+                Dejanos tus datos y te escribimos por WhatsApp apenas abran los cupos.
               </p>
             </div>
           </div>
@@ -330,240 +351,161 @@ export function RegistrationSection({
             aria-hidden="true"
             className={`absolute bottom-[-1px] left-0 h-[2px] transition-all duration-300 ease-out ${progressBarColor}`}
             style={{
-              width: `${((isModalOpen ? 4 : completedSteps) / 4) * 100}%`,
+              width: `${((isModalOpen ? 2 : completedSteps) / 2) * 100}%`,
             }}
           />
         </Reveal>
 
-        {/* Single-Column Editorial Form */}
-        <div className="max-w-3xl pt-2 sm:pt-4">
-          <form
-            onSubmit={handleSubmit}
-            noValidate
-            className={`border-b divide-y ${borderClass} ${divideClass}`}
-          >
-              {/* Field 1: Nombre completo */}
-              <div className="py-4 sm:py-7">
-                <label
-                  htmlFor="kbana-full-name"
-                  className={`block font-mono uppercase tracking-[0.15em] text-xs mb-2.5 sm:mb-3.5 ${primaryText}`}
+        {/* Minimal 2-Field Form */}
+        <div className="max-w-2xl pt-8 sm:pt-12">
+          <form onSubmit={handleSubmit} noValidate className="space-y-4 sm:space-y-5">
+            <div>
+              <input
+                ref={nameInputRef}
+                id="kbana-full-name"
+                name="fullName"
+                type="text"
+                autoComplete="name"
+                required
+                aria-label="Nombre completo"
+                value={values.fullName}
+                onChange={(e) => {
+                  setValues((prev) => ({ ...prev, fullName: e.target.value }));
+                  if (errors.fullName) {
+                    setErrors((prev) => ({ ...prev, fullName: undefined }));
+                  }
+                }}
+                onBlur={() => validateSingleField('fullName')}
+                placeholder="Nombre completo"
+                className={`w-full min-h-[54px] border text-base sm:text-lg px-4 py-3.5 outline-none transition-colors rounded-none ${fieldSurface} ${inputText} ${
+                  errors.fullName ? inputBorderError : inputBorderNormal
+                }`}
+              />
+              {errors.fullName && (
+                <p className={`mt-2 font-mono text-xs ${errorText}`}>
+                  {errors.fullName}
+                </p>
+              )}
+            </div>
+
+            <div>
+              <div
+                className={`w-full min-h-[54px] border flex items-stretch transition-colors rounded-none ${fieldSurface} ${
+                  errors.whatsapp ? inputBorderError : inputBorderNormal
+                }`}
+              >
+                <div
+                  className={`relative shrink-0 flex items-center gap-1.5 pl-3.5 pr-2.5 border-r select-none transition-colors ${dividerRight} ${
+                    isLight ? 'hover:bg-black/[0.03]' : 'hover:bg-white/[0.04]'
+                  }`}
                 >
-                  01 · Nombre completo *
-                </label>
+                  <span aria-hidden="true" className="text-base leading-none">
+                    {selectedCountry.flag}
+                  </span>
+                  <span
+                    aria-hidden="true"
+                    className={`font-mono text-sm sm:text-[15px] tabular-nums whitespace-nowrap ${primaryText}`}
+                  >
+                    {selectedCountry.dial}
+                  </span>
+                  <ChevronDown
+                    aria-hidden="true"
+                    className={`w-3.5 h-3.5 shrink-0 opacity-65 ${primaryText}`}
+                  />
+                  <select
+                    aria-label="Prefijo de país para WhatsApp"
+                    value={values.countryCode}
+                    onChange={(e) => {
+                      setValues((prev) => ({ ...prev, countryCode: e.target.value }));
+                      if (errors.whatsapp) {
+                        setErrors((prev) => ({ ...prev, whatsapp: undefined }));
+                      }
+                      whatsappInputRef.current?.focus({ preventScroll: true });
+                    }}
+                    className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
+                  >
+                    {COUNTRY_OPTIONS.map((country) => (
+                      <option
+                        key={country.code}
+                        value={country.code}
+                        className={optionStyle}
+                      >
+                        {country.flag} {country.label} ({country.dial})
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
                 <input
-                  ref={nameInputRef}
-                  id="kbana-full-name"
-                  name="fullName"
-                  type="text"
-                  autoComplete="name"
+                  ref={whatsappInputRef}
+                  id="kbana-whatsapp"
+                  name="whatsapp"
+                  type="tel"
+                  inputMode="tel"
+                  autoComplete="tel-national"
                   required
-                  value={values.fullName}
+                  aria-label="Número de WhatsApp"
+                  value={values.whatsapp}
                   onChange={(e) => {
-                    setValues((prev) => ({ ...prev, fullName: e.target.value }));
-                    if (errors.fullName) {
-                      setErrors((prev) => ({ ...prev, fullName: undefined }));
+                    setValues((prev) => ({ ...prev, whatsapp: e.target.value }));
+                    if (errors.whatsapp) {
+                      setErrors((prev) => ({ ...prev, whatsapp: undefined }));
                     }
                   }}
-                  onBlur={() => validateSingleField('fullName')}
-                  placeholder="Nombre completo"
-                  className={`w-full border text-base sm:text-lg px-3.5 sm:px-4 py-3 sm:py-3.5 outline-none transition-colors rounded-none ${inputBase} ${
-                    errors.fullName ? inputBorderError : inputBorderNormal
-                  }`}
+                  onBlur={() => validateSingleField('whatsapp')}
+                  placeholder={selectedCountry.placeholder}
+                  className={`flex-1 min-w-0 bg-transparent text-base sm:text-lg px-4 py-3.5 outline-none rounded-none ${inputText}`}
                 />
-                {errors.fullName && (
-                  <p className={`mt-2 font-mono text-xs ${errorText}`}>
-                    {errors.fullName}
-                  </p>
+              </div>
+
+              {errors.whatsapp && (
+                <p className={`mt-2 font-mono text-xs ${errorText}`}>
+                  {errors.whatsapp}
+                </p>
+              )}
+            </div>
+
+            {submitError && (
+              <p role="alert" className={`font-mono text-xs ${errorText}`}>
+                {submitError}
+              </p>
+            )}
+
+            <div className="pt-2 flex flex-col sm:flex-row sm:items-center gap-4 sm:gap-6">
+              <button
+                type="submit"
+                disabled={isSubmitting}
+                className={`group w-full sm:w-auto min-h-[52px] inline-flex items-center justify-center gap-2.5 disabled:opacity-75 text-xs sm:text-sm font-semibold uppercase tracking-[0.14em] px-8 py-4 transition-colors duration-150 cursor-pointer disabled:cursor-wait ${
+                  isLight
+                    ? 'bg-[#0A0A0A] hover:bg-[#262626] text-[#FFFFFF]'
+                    : 'bg-[#FFFFFF] hover:bg-[#F4F4F0] text-[#000000]'
+                }`}
+              >
+                {isSubmitting ? (
+                  <>
+                    <Loader2 className="w-4 h-4 animate-spin" />
+                    <span>Enviando...</span>
+                  </>
+                ) : (
+                  <>
+                    <span>Enviar</span>
+                    <MinimalArrow />
+                  </>
                 )}
-              </div>
+              </button>
 
-              {/* Field 2: ¿Dónde preferís que te contactemos? */}
-              <div className="py-4 sm:py-7">
-                <span
-                  className={`block font-mono uppercase tracking-[0.15em] text-xs mb-3 sm:mb-4 ${primaryText}`}
+              {hasUserInput && (
+                <button
+                  type="button"
+                  onClick={handleReset}
+                  disabled={isSubmitting}
+                  className={`font-mono uppercase tracking-[0.14em] text-[10px] underline underline-offset-4 disabled:opacity-40 transition-opacity cursor-pointer py-1 opacity-65 hover:opacity-100 text-center sm:text-left ${mutedText}`}
                 >
-                  02 · ¿Dónde preferís que te contactemos? *
-                </span>
-                <div
-                  role="radiogroup"
-                  aria-label="¿Dónde preferís que te contactemos?"
-                  className="grid grid-cols-3 gap-2 sm:gap-3"
-                >
-                  {CONTACT_CHANNELS.map((channel) => {
-                    const active = values.channel === channel;
-                    return (
-                      <button
-                        key={channel}
-                        type="button"
-                        role="radio"
-                        aria-checked={active}
-                        onClick={() => {
-                          setValues((prev) => ({ ...prev, channel }));
-                          if (errors.contact) {
-                            setErrors((prev) => ({ ...prev, contact: undefined }));
-                          }
-                        }}
-                        className={`min-h-[44px] py-3 sm:py-3.5 px-2 sm:px-4 text-center sm:text-left font-mono uppercase tracking-[0.08em] sm:tracking-[0.14em] text-[11px] sm:text-xs transition-colors cursor-pointer border flex items-center justify-center sm:justify-between min-w-0 ${
-                          active
-                            ? isLight
-                              ? 'bg-[#0A0A0A] text-[#FFFFFF] border-[#0A0A0A] font-medium'
-                              : 'bg-[#FFFFFF] text-[#000000] border-[#FFFFFF] font-medium'
-                            : isLight
-                              ? 'bg-transparent text-[#0A0A0A] border-black/25 hover:border-black/60'
-                              : 'bg-transparent text-[#F4F4F0] border-white/[0.2] hover:border-white/[0.5]'
-                        }`}
-                      >
-                        <span className="truncate">{channel}</span>
-                        <span aria-hidden="true" className="hidden sm:inline">
-                          {active ? '●' : '○'}
-                        </span>
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-
-              {/* Field 3: Déjanos tu contacto */}
-              <div className="py-4 sm:py-7">
-                <label
-                  htmlFor="kbana-contact"
-                  className={`block font-mono uppercase tracking-[0.15em] text-xs mb-2.5 sm:mb-3.5 leading-relaxed ${primaryText}`}
-                >
-                  03 · Dejanos tu contacto. Recordá incluir el código de país si es por WhatsApp *
-                </label>
-                <input
-                  ref={contactInputRef}
-                  id="kbana-contact"
-                  name={
-                    values.channel === 'Mail'
-                      ? 'kbana_contact_email'
-                      : values.channel === 'Instagram'
-                        ? 'kbana_contact_instagram'
-                        : 'kbana_contact_whatsapp'
-                  }
-                  type={values.channel === 'Mail' ? 'email' : 'text'}
-                  inputMode={
-                    values.channel === 'WhatsApp'
-                      ? 'tel'
-                      : values.channel === 'Mail'
-                        ? 'email'
-                        : 'text'
-                  }
-                  autoComplete={contactAutoComplete}
-                  required
-                  value={values.contact}
-                  onChange={(e) => {
-                    setValues((prev) => ({ ...prev, contact: e.target.value }));
-                    if (errors.contact) {
-                      setErrors((prev) => ({ ...prev, contact: undefined }));
-                    }
-                  }}
-                  onBlur={() => validateSingleField('contact')}
-                  placeholder={contactPlaceholder}
-                  className={`w-full border text-base sm:text-lg px-3.5 sm:px-4 py-3 sm:py-3.5 outline-none transition-colors rounded-none ${inputBase} ${
-                    errors.contact ? inputBorderError : inputBorderNormal
-                  }`}
-                />
-                {errors.contact && (
-                  <p className={`mt-2 font-mono text-xs ${errorText}`}>
-                    {errors.contact}
-                  </p>
-                )}
-              </div>
-
-              {/* Field 4: Destino 2027 */}
-              <div className="py-4 sm:py-7">
-                <span
-                  className={`block font-mono uppercase tracking-[0.15em] text-xs mb-3 sm:mb-4 leading-relaxed ${primaryText}`}
-                >
-                  04 · ¿Qué destino te interesa más para viajar en la primera mitad del 2027? *
-                </span>
-                <div
-                  role="radiogroup"
-                  aria-label="¿Qué destino te interesa más para viajar en la primera mitad del 2027?"
-                  className="grid grid-cols-2 sm:grid-cols-3 gap-2 sm:gap-3"
-                >
-                  {DESTINATIONS_2027.map((dest, idx) => {
-                    const active = values.destination === dest;
-                    return (
-                      <button
-                        key={dest}
-                        type="button"
-                        role="radio"
-                        aria-checked={active}
-                        onClick={() =>
-                          setValues((prev) => ({ ...prev, destination: dest }))
-                        }
-                        className={`py-3 sm:py-3.5 px-3 sm:px-4 text-left font-mono uppercase tracking-[0.1em] sm:tracking-[0.12em] text-[11px] sm:text-xs transition-colors cursor-pointer border flex items-center justify-between gap-2 min-w-0 ${
-                          idx === 2 ? 'col-span-2 sm:col-span-1' : ''
-                        } ${
-                          active
-                            ? isLight
-                              ? 'bg-[#0A0A0A] text-[#FFFFFF] border-[#0A0A0A] font-medium'
-                              : 'bg-[#FFFFFF] text-[#000000] border-[#FFFFFF] font-medium'
-                            : isLight
-                              ? 'bg-transparent text-[#0A0A0A] border-black/25 hover:border-black/60'
-                              : 'bg-transparent text-[#F4F4F0] border-white/[0.2] hover:border-white/[0.5]'
-                        }`}
-                      >
-                        <span>{dest}</span>
-                        <span aria-hidden="true">{active ? '●' : '○'}</span>
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-
-              {/* Closing Message & Actions */}
-              <div className="py-5 sm:py-8 space-y-4">
-                {submitError && (
-                  <p role="alert" className={`font-mono text-xs ${errorText}`}>
-                    {submitError}
-                  </p>
-                )}
-
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 sm:gap-6">
-                  <p className={`text-sm max-w-sm leading-relaxed ${mutedText}`}>
-                    ¡Gracias por anotarte! Nos vemos en el azul, pero antes te escribimos.
-                  </p>
-
-                  <div className="flex flex-col items-stretch sm:items-end gap-2.5 shrink-0">
-                    <button
-                      type="submit"
-                      disabled={isSubmitting}
-                      className={`group w-full sm:w-auto inline-flex items-center justify-center gap-2 disabled:opacity-75 text-xs sm:text-sm font-semibold uppercase tracking-[0.14em] px-8 py-4 transition-colors duration-150 cursor-pointer disabled:cursor-wait ${
-                        isLight
-                          ? 'bg-[#0A0A0A] hover:bg-[#262626] text-[#FFFFFF]'
-                          : 'bg-[#FFFFFF] hover:bg-[#F4F4F0] text-[#000000]'
-                      }`}
-                    >
-                      {isSubmitting ? (
-                        <>
-                          <Loader2 className="w-4 h-4 animate-spin" />
-                          <span>Enviando...</span>
-                        </>
-                      ) : (
-                        <>
-                          <span>Enviar</span>
-                          <MinimalArrow />
-                        </>
-                      )}
-                    </button>
-
-                    {hasUserInput && (
-                      <button
-                        type="button"
-                        onClick={handleReset}
-                        disabled={isSubmitting}
-                        className={`font-mono uppercase tracking-[0.14em] text-[10px] underline underline-offset-4 disabled:opacity-40 transition-opacity cursor-pointer py-1 opacity-65 hover:opacity-100 text-center sm:text-right ${mutedText}`}
-                      >
-                        Limpiar campos
-                      </button>
-                    )}
-                  </div>
-                </div>
-              </div>
-            </form>
+                  Limpiar campos
+                </button>
+              )}
+            </div>
+          </form>
         </div>
       </div>
 
@@ -602,7 +544,7 @@ export function RegistrationSection({
             </h3>
 
             <p className="text-sm sm:text-base text-[#F4F4F0]/80 leading-relaxed">
-              Recibimos tus datos. Te vamos a escribir con toda la info de las expediciones y los próximos pasos.
+              Recibimos tus datos. Te vamos a escribir por WhatsApp con toda la info de las expediciones y los próximos pasos.
             </p>
           </div>
         </div>

@@ -1,26 +1,5 @@
 import type { Destination2027 } from '../components/RegistrationSection';
 
-export const EXPERIENCE_PILLARS = [
-  {
-    number: '01',
-    title: 'Grupos con buena vibra',
-    description:
-      'Viajamos en grupos reducidos de buzos con ganas de compartir mar, charlas de cubierta y cero pose. Tanto si venís por tu cuenta como en pareja o con amigos, encajás desde el primer briefing.',
-  },
-  {
-    number: '02',
-    title: 'Inmersiones seleccionadas',
-    description:
-      'Diseñamos cada ruta buscando el mejor momento del día en cada punto: paredes de coral vivo, pecios históricos, nocturnas y zonas de paso de delfines y pelágicos.',
-  },
-  {
-    number: '03',
-    title: 'Todo organizado para que solo te preocupes de bucear',
-    description:
-      'Barco vida a bordo, pensión completa, traslados locales, tanques, plomos y logística del grupo coordinados de principio a fin. Vos te encargás de ajustar el chaleco.',
-  },
-] as const;
-
 export const UPCOMING_EXPEDITIONS: Array<{
   number: string;
   title: string;
@@ -90,7 +69,7 @@ export const FAQ_ITEMS = [
     index: '05',
     question: '¿Cómo funciona la reserva a través del formulario?',
     answer:
-      'Completar el formulario acá mismo en la página no te compromete a pagar nada en el momento. Sirve para reservar tu lugar en la lista de interesados, saber si apuntás a Mar Rojo o Raja Ampat en 2027 y escribirte por WhatsApp, Mail o Instagram con fechas, itinerario detallado y pasos para confirmar tu cupo.',
+      'Completar el formulario acá mismo en la página no te compromete a pagar nada en el momento. Sirve para reservar tu lugar en la lista prioritaria y escribirte por WhatsApp con fechas, itinerario detallado y pasos para confirmar tu cupo.',
   },
   {
     index: '06',

@@ -36,65 +36,61 @@ export function UpcomingExpeditionsBlock({
           </p>
         </Reveal>
 
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div className="grid grid-cols-1 lg:grid-cols-2 lg:grid-rows-[auto_auto_1fr_auto_auto] gap-x-6 gap-y-6 lg:gap-y-0">
           {UPCOMING_EXPEDITIONS.map((expedition, idx) => (
             <Reveal
               key={expedition.number}
               delayMs={idx * 80}
-              className="bg-[#141413] border border-white/[0.12] border-t-2 border-t-[#FFFFFF] p-5 sm:p-8 lg:p-10 flex flex-col justify-between gap-6 sm:gap-7"
+              className="bg-[#141413] border border-white/[0.12] border-t-2 border-t-[#FFFFFF] p-5 sm:p-8 lg:p-10 flex flex-col gap-5 lg:row-span-5 lg:grid lg:grid-rows-subgrid lg:gap-y-6"
             >
-              <div className="space-y-5">
-                <div className="space-y-2">
-                  <h3 className="kbana-type text-[1.65rem] sm:text-[1.95rem] text-[#FFFFFF] leading-[1.06] [text-wrap:balance]">
-                    {expedition.title}
-                  </h3>
-                  <p className="font-mono text-[11px] sm:text-xs uppercase tracking-[0.14em] text-[#A3A39E] leading-relaxed">
-                    {expedition.subtitle}
-                  </p>
-                </div>
-
-                <div className="-mx-5 sm:-mx-8 lg:-mx-10 px-5 sm:px-8 lg:px-10 py-3.5 bg-white/[0.03] border-y border-white/[0.12] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1">
-                  <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#A3A39E]">
-                    Fecha tentativa
-                  </span>
-                  <span className="text-base sm:text-[1.05rem] font-semibold text-[#FFFFFF] tabular-nums">
-                    {expedition.date}
-                  </span>
-                </div>
-
-                <p className="text-[15px] sm:text-base text-[#F4F4F0]/84 leading-[1.6]">
-                  {expedition.description}
+              <div className="space-y-2 self-start">
+                <h3 className="kbana-type text-[1.65rem] sm:text-[1.95rem] text-[#FFFFFF] leading-[1.06] [text-wrap:balance]">
+                  {expedition.title}
+                </h3>
+                <p className="font-mono text-[11px] sm:text-xs uppercase tracking-[0.14em] text-[#A3A39E] leading-relaxed">
+                  {expedition.subtitle}
                 </p>
               </div>
 
-              <div className="space-y-6">
-                <div className="divide-y divide-white/[0.08] border-t border-white/[0.1]">
-                  {expedition.specs.map((spec) => (
-                    <div
-                      key={spec.label}
-                      className="py-3.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 sm:gap-4"
-                    >
-                      <span className="font-mono uppercase tracking-[0.12em] text-[11px] sm:text-xs text-[#A3A39E]">
-                        {spec.label}
-                      </span>
-                      <span className="text-sm sm:text-base text-[#F4F4F0] font-medium sm:text-right">
-                        {spec.value}
-                      </span>
-                    </div>
-                  ))}
-                </div>
+              <div className="-mx-5 sm:-mx-8 lg:-mx-10 px-5 sm:px-8 lg:px-10 py-3.5 bg-white/[0.03] border-y border-white/[0.12] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 self-stretch">
+                <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#A3A39E]">
+                  Fecha tentativa
+                </span>
+                <span className="text-base sm:text-[1.05rem] font-semibold text-[#FFFFFF] tabular-nums">
+                  {expedition.date}
+                </span>
+              </div>
 
-                <div className="pt-1">
-                  <button
-                    type="button"
-                    onClick={() => onSelectDestination(expedition.targetDestination)}
-                    aria-label={`${expedition.ctaLabel} sobre ${expedition.title}`}
-                    className="group w-full min-h-[52px] inline-flex items-center justify-center gap-3 bg-[#F4F4F0] hover:bg-[#FFFFFF] active:scale-[0.99] text-[#000000] border border-[#F4F4F0] hover:border-[#FFFFFF] text-[11px] sm:text-xs font-semibold uppercase tracking-[0.12em] sm:tracking-[0.14em] px-5 sm:px-7 py-3.5 whitespace-nowrap transition-all duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFFFFF] focus-visible:ring-offset-2 focus-visible:ring-offset-[#141413]"
+              <p className="text-[15px] sm:text-base text-[#F4F4F0]/84 leading-[1.6] self-start">
+                {expedition.description}
+              </p>
+
+              <div className="divide-y divide-white/[0.08] border-t border-white/[0.1] self-stretch flex flex-col justify-start">
+                {expedition.specs.map((spec) => (
+                  <div
+                    key={spec.label}
+                    className="py-3.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 sm:gap-4"
                   >
-                    <span>{expedition.ctaLabel}</span>
-                    <MinimalArrow className="text-current shrink-0" />
-                  </button>
-                </div>
+                    <span className="font-mono uppercase tracking-[0.12em] text-[11px] sm:text-xs text-[#A3A39E]">
+                      {spec.label}
+                    </span>
+                    <span className="text-sm sm:text-base text-[#F4F4F0] font-medium sm:text-right">
+                      {spec.value}
+                    </span>
+                  </div>
+                ))}
+              </div>
+
+              <div className="pt-1 self-end">
+                <button
+                  type="button"
+                  onClick={() => onSelectDestination(expedition.targetDestination)}
+                  aria-label={`${expedition.ctaLabel} sobre ${expedition.title}`}
+                  className="group w-full min-h-[52px] inline-flex items-center justify-center gap-3 bg-[#F4F4F0] hover:bg-[#FFFFFF] active:scale-[0.99] text-[#000000] border border-[#F4F4F0] hover:border-[#FFFFFF] text-[11px] sm:text-xs font-semibold uppercase tracking-[0.12em] sm:tracking-[0.14em] px-5 sm:px-7 py-3.5 whitespace-nowrap transition-all duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFFFFF] focus-visible:ring-offset-2 focus-visible:ring-offset-[#141413]"
+                >
+                  <span>{expedition.ctaLabel}</span>
+                  <MinimalArrow className="text-current shrink-0" />
+                </button>
               </div>
             </Reveal>
           ))}
@@ -117,7 +113,7 @@ export function CommunityBand({ onRegisterClick }: CommunityBandProps) {
               Comunidad · {INSTAGRAM_HANDLE}
             </p>
             <h2 className="kbana-type text-[#FFFFFF] text-[clamp(1.6rem,3.4vw,2.65rem)] leading-[1.08] [text-wrap:balance]">
-              Seguí el diario de a bordo en tiempo real.
+              Formá parte de nuestra comunidad.
             </h2>
             <p className="text-sm sm:text-base text-[#A3A39E] leading-relaxed">
               Crónicas de viaje, videos bajo el agua y adelantos de las próximas rutas antes de abrir la lista pública.

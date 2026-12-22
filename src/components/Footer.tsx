@@ -8,7 +8,6 @@ interface FooterProps {
 
 const FOOTER_LINKS = [
   { label: 'Expediciones', href: '#expediciones' },
-  { label: 'La Experiencia', href: '#experiencia' },
   { label: 'Comunidad', href: '#comunidad' },
   { label: 'FAQ', href: '#faq' },
   { label: 'Inscripción', href: '#inscripcion' },

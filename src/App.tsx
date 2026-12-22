@@ -4,7 +4,6 @@ import { Navbar } from './components/Navbar';
 import { HeroSection } from './components/HeroSection';
 import { AboutManifesto, FeaturedExpedition } from './components/FeaturedExpedition';
 import { EditorialBanner } from './components/EditorialBanner';
-import { ExperienceSection } from './components/ExperienceSection';
 import {
   CommunityBand,
   UpcomingExpeditionsBlock,
@@ -143,8 +142,6 @@ export function App() {
             alt="Explorando dunas al atardecer — KBANA Expeditions"
             objectPosition="object-[50%_40%]"
           />
-
-          <ExperienceSection />
         </main>
 
       <Footer onNavigate={scrollToSection} />
