@@ -52,8 +52,6 @@ interface FormErrors {
 
 const DEFAULT_COUNTRY_CODE = 'ES';
 const STORAGE_KEY = 'kbana_registration_v3';
-const RECIPIENT_EMAIL = 'kbanaexpeditionsweb@gmail.com';
-const FORMSUBMIT_ENDPOINT = `https://formsubmit.co/ajax/${RECIPIENT_EMAIL}`;
 
 function getCountry(code: string): CountryOption {
   return (
@@ -93,6 +91,10 @@ export function RegistrationSection({
   const whatsappInputRef = useRef<HTMLInputElement>(null);
 
   const selectedCountry = getCountry(values.countryCode);
+
+  const preloadInscripciones = () => {
+    void import('../lib/inscripciones');
+  };
 
   useEffect(() => {
     if (focusTrigger > 0 && !isModalOpen) {
@@ -191,51 +193,13 @@ export function RegistrationSection({
     setSubmitError(null);
     setIsSubmitting(true);
 
-    const controller = new AbortController();
-    const timeoutId = window.setTimeout(() => controller.abort(), 10000);
-
     try {
-      const payload = new URLSearchParams();
-      payload.append('Nombre completo', cleanSubmission.fullName);
-      payload.append('WhatsApp', fullWhatsapp);
-      payload.append('Destino de interés', selectedDestination);
-      payload.append(
-        '_subject',
-        `Nueva preinscripción KBANA — ${selectedDestination} (${cleanSubmission.fullName})`
-      );
-      payload.append('_template', 'table');
-      payload.append('_captcha', 'false');
-
-      const response = await fetch(FORMSUBMIT_ENDPOINT, {
-        method: 'POST',
-        headers: {
-          Accept: 'application/json',
-        },
-        referrerPolicy: 'no-referrer-when-downgrade',
-        body: payload,
-        signal: controller.signal,
+      const { createInscripcion } = await import('../lib/inscripciones');
+      await createInscripcion({
+        fullName: cleanSubmission.fullName,
+        whatsapp: fullWhatsapp,
+        destination: selectedDestination,
       });
-
-      const data = (await response.json().catch(() => null)) as {
-        success?: boolean | string;
-        message?: string;
-      } | null;
-
-      const isActivationPending =
-        typeof data?.message === 'string' &&
-        data.message.toLowerCase().includes('activation');
-
-      const isAccepted =
-        response.ok &&
-        (data?.success === true ||
-          data?.success === 'true' ||
-          isActivationPending);
-
-      if (!isAccepted) {
-        throw new Error(
-          data?.message || 'No se pudo completar el envío del formulario.'
-        );
-      }
 
       try {
         window.localStorage.setItem(STORAGE_KEY, JSON.stringify(cleanSubmission));
@@ -244,18 +208,11 @@ export function RegistrationSection({
       }
 
       setIsModalOpen(true);
-    } catch (err) {
-      if (err instanceof DOMException && err.name === 'AbortError') {
-        setSubmitError(
-          'El envío está tardando más de lo normal. Intentá nuevamente en unos segundos.'
-        );
-      } else {
-        setSubmitError(
-          'No pudimos enviar tus datos en este momento. Revisá tu conexión e intentá nuevamente.'
-        );
-      }
+    } catch {
+      setSubmitError(
+        'No pudimos guardar tus datos en este momento. Revisá tu conexión e intentá nuevamente.'
+      );
     } finally {
-      window.clearTimeout(timeoutId);
       setIsSubmitting(false);
     }
   };
@@ -364,7 +321,12 @@ export function RegistrationSection({
 
         {/* Minimal 2-Field Form */}
         <div className="max-w-2xl pt-8 sm:pt-12">
-          <form onSubmit={handleSubmit} noValidate className="space-y-4 sm:space-y-5">
+          <form
+            onSubmit={handleSubmit}
+            onPointerEnter={preloadInscripciones}
+            noValidate
+            className="space-y-4 sm:space-y-5"
+          >
             <div>
               <input
                 ref={nameInputRef}
@@ -375,6 +337,7 @@ export function RegistrationSection({
                 required
                 aria-label="Nombre completo"
                 value={values.fullName}
+                onFocus={preloadInscripciones}
                 onChange={(e) => {
                   setValues((prev) => ({ ...prev, fullName: e.target.value }));
                   if (errors.fullName) {
@@ -421,6 +384,7 @@ export function RegistrationSection({
                   <select
                     aria-label="Prefijo de país para WhatsApp"
                     value={values.countryCode}
+                    onFocus={preloadInscripciones}
                     onChange={(e) => {
                       setValues((prev) => ({ ...prev, countryCode: e.target.value }));
                       if (errors.whatsapp) {
@@ -452,6 +416,7 @@ export function RegistrationSection({
                   required
                   aria-label="Número de WhatsApp"
                   value={values.whatsapp}
+                  onFocus={preloadInscripciones}
                   onChange={(e) => {
                     setValues((prev) => ({ ...prev, whatsapp: e.target.value }));
                     if (errors.whatsapp) {

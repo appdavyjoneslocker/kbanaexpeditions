@@ -15,12 +15,25 @@ import {
 } from './components/RegistrationSection';
 import { Footer } from './components/Footer';
 import type { ThemeMode } from './components/ThemeToggle';
+import { ErrorBoundary } from './components/ErrorBoundary';
 
 const ProposalEditorialBW = lazy(() =>
   import('./proposals/ProposalEditorialBW').then((m) => ({
     default: m.ProposalEditorialBW,
   }))
 );
+
+const InscripcionesAdmin = lazy(() =>
+  import('./pages/InscripcionesAdmin').then((m) => ({
+    default: m.InscripcionesAdmin,
+  }))
+);
+
+function getNormalizedPathname(): string {
+  if (typeof window === 'undefined') return '/';
+  const clean = window.location.pathname.replace(/\/+$/, '');
+  return clean || '/';
+}
 
 function getInitialTheme(): ThemeMode {
   if (typeof window === 'undefined') return 'dark';
@@ -32,10 +45,17 @@ function getInitialTheme(): ThemeMode {
 }
 
 export function App() {
+  const [pathname, setPathname] = useState<string>(getNormalizedPathname);
   const [themeMode, setThemeMode] = useState<ThemeMode>(getInitialTheme);
   const [selectedDestination, setSelectedDestination] =
     useState<Destination2027>('Mar Rojo');
   const [focusTrigger, setFocusTrigger] = useState(0);
+
+  useEffect(() => {
+    const handlePopState = () => setPathname(getNormalizedPathname());
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
+  }, []);
 
   useEffect(() => {
     const canonicalUrl = `${window.location.origin}${window.location.pathname}`;
@@ -81,16 +101,29 @@ export function App() {
     setFocusTrigger((prev) => prev + 1);
   };
 
+  if (pathname === '/inscripciones') {
+    return (
+      <ErrorBoundary>
+        <Suspense fallback={<div className="min-h-screen bg-[#000000]" />}>
+          <InscripcionesAdmin />
+        </Suspense>
+      </ErrorBoundary>
+    );
+  }
+
   if (themeMode === 'light') {
     return (
-      <Suspense fallback={<div className="min-h-screen bg-[#FFFFFF]" />}>
-        <ProposalEditorialBW theme={themeMode} onToggleTheme={toggleTheme} />
-      </Suspense>
+      <ErrorBoundary>
+        <Suspense fallback={<div className="min-h-screen bg-[#FFFFFF]" />}>
+          <ProposalEditorialBW theme={themeMode} onToggleTheme={toggleTheme} />
+        </Suspense>
+      </ErrorBoundary>
     );
   }
 
   return (
-    <div className="min-h-screen bg-[#000000] text-[#F4F4F0] selection:bg-[#F4F4F0] selection:text-[#000000]">
+    <ErrorBoundary>
+      <div className="min-h-screen bg-[#000000] text-[#F4F4F0] selection:bg-[#F4F4F0] selection:text-[#000000]">
         <Navbar
           onNavigate={scrollToSection}
           theme={themeMode}
@@ -145,7 +178,8 @@ export function App() {
         </main>
 
       <Footer onNavigate={scrollToSection} />
-    </div>
+      </div>
+    </ErrorBoundary>
   );
 }
 

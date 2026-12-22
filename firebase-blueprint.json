@@ -1,0 +1,75 @@
+{
+  "entities": {
+    "Inscripcion": {
+      "title": "Inscripcion",
+      "description": "Preinscripción recibida desde el formulario público de KBANA Expeditions.",
+      "type": "object",
+      "properties": {
+        "fullName": {
+          "type": "string",
+          "description": "Nombre completo del interesado.",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "whatsapp": {
+          "type": "string",
+          "description": "Número de WhatsApp formateado con prefijo de país.",
+          "minLength": 7,
+          "maxLength": 32,
+          "pattern": "^\\+?[0-9\\s\\-()]{7,30}$"
+        },
+        "waDigits": {
+          "type": "string",
+          "description": "Solo dígitos del número de WhatsApp para construir el enlace wa.me.",
+          "minLength": 7,
+          "maxLength": 18,
+          "pattern": "^[0-9]{7,18}$"
+        },
+        "destination": {
+          "type": "string",
+          "description": "Destino de interés capturado desde el botón presionado.",
+          "enum": ["Mar Rojo", "Raja Ampat", "Puedo ir a los dos"]
+        },
+        "contacted": {
+          "type": "boolean",
+          "description": "Indica si el equipo de KBANA ya contactó a la persona por WhatsApp."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Marca temporal del servidor (request.time) al crear la inscripción."
+        }
+      },
+      "required": [
+        "fullName",
+        "whatsapp",
+        "waDigits",
+        "destination",
+        "contacted",
+        "createdAt"
+      ]
+    },
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Documento marcador para administradores autorizados.",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "description": "Correo electrónico del administrador.",
+          "maxLength": 160
+        }
+      }
+    }
+  },
+  "firestore": {
+    "/inscripciones/{inscripcionId}": {
+      "schema": { "$ref": "#/entities/Inscripcion" },
+      "description": "Registros de interesados en expediciones KBANA. Creación pública validada; lectura, actualización y borrado restringidos únicamente a administradores verificados."
+    },
+    "/admins/{userId}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Lista opcional de UIDs de administradores. Sin escritura desde clientes."
+    }
+  }
+}
