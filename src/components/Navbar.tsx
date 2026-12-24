@@ -60,7 +60,7 @@ export function Navbar({
           : 'bg-gradient-to-b from-[#000000]/75 via-[#000000]/25 to-transparent'
       }`}
     >
-      <div className="max-w-[1360px] mx-auto px-6 sm:px-8 h-[68px] sm:h-[72px] flex items-center justify-between gap-4">
+      <div className="max-w-[1360px] mx-auto px-6 sm:px-8 h-[68px] sm:h-[72px] flex items-center justify-between lg:grid lg:grid-cols-[1fr_auto_1fr] gap-4">
         <a
           href="#inicio"
           onClick={(e) => {
@@ -69,14 +69,14 @@ export function Navbar({
             setMobileMenuOpen(false);
           }}
           aria-label="KBANA Expeditions — Inicio"
-          className="inline-flex items-center shrink-0 min-h-[44px] py-2 -ml-2 px-2 focus-visible:outline-none"
+          className="inline-flex items-center shrink-0 min-h-[44px] py-2 -ml-2 px-2 lg:justify-self-start focus-visible:outline-none"
         >
           <KbanaLogo size="sm" variant="outline-white" />
         </a>
 
         <nav
           aria-label="Navegación principal"
-          className="hidden lg:flex items-center gap-7"
+          className="hidden lg:flex items-center justify-center gap-7 lg:justify-self-center"
         >
           {NAV_LINKS.map((link) => (
             <button
@@ -90,7 +90,7 @@ export function Navbar({
           ))}
         </nav>
 
-        <div className="flex items-center gap-2.5 sm:gap-3 shrink-0">
+        <div className="flex items-center gap-2.5 sm:gap-3 shrink-0 lg:justify-self-end">
           {onToggleTheme && (
             <div className="hidden lg:flex items-center">
               <ThemeToggle

@@ -145,7 +145,7 @@ export function ProposalEditorialBW({
             : 'bg-gradient-to-b from-[#000000]/65 via-[#000000]/20 to-transparent'
         }`}
       >
-        <div className="max-w-[1360px] mx-auto px-6 sm:px-8 h-[68px] sm:h-[72px] flex items-center justify-between gap-4">
+        <div className="max-w-[1360px] mx-auto px-6 sm:px-8 h-[68px] sm:h-[72px] flex items-center justify-between lg:grid lg:grid-cols-[1fr_auto_1fr] gap-4">
           <a
             href="#inicio"
             onClick={(e) => {
@@ -154,7 +154,7 @@ export function ProposalEditorialBW({
               setMobileMenuOpen(false);
             }}
             aria-label="KBANA Expeditions — Inicio"
-            className="inline-flex items-center shrink-0 min-h-[44px] py-2 -ml-2 px-2 focus-visible:outline-none"
+            className="inline-flex items-center shrink-0 min-h-[44px] py-2 -ml-2 px-2 lg:justify-self-start focus-visible:outline-none"
           >
             <KbanaLogo
               size="sm"
@@ -164,7 +164,7 @@ export function ProposalEditorialBW({
 
           <nav
             aria-label="Navegación principal"
-            className="hidden lg:flex items-center gap-7"
+            className="hidden lg:flex items-center justify-center gap-7 lg:justify-self-center"
           >
             {NAV_LINKS.map((link) => (
               <button
@@ -182,7 +182,7 @@ export function ProposalEditorialBW({
             ))}
           </nav>
 
-          <div className="flex items-center gap-2.5 sm:gap-3 shrink-0">
+          <div className="flex items-center gap-2.5 sm:gap-3 shrink-0 lg:justify-self-end">
             <div className="hidden lg:flex items-center">
               <ThemeToggle
                 theme={scrolled ? theme : 'dark'}
@@ -306,8 +306,8 @@ export function ProposalEditorialBW({
           </div>
 
           <div className="relative z-10 w-full max-w-[1360px] mx-auto px-5 sm:px-8 pb-12 sm:pb-16 lg:pb-20 pt-24 sm:pt-28">
-            <div className="mx-auto max-w-4xl text-center">
-              <h1 className="kbana-type text-white text-[clamp(1.38rem,5.2vw,4.5rem)] leading-[1.04] mb-8 sm:mb-10">
+            <div className="mx-auto w-full text-center">
+              <h1 className="kbana-type text-white text-[clamp(1.38rem,4.9vw,4.1rem)] leading-[1.04] mb-8 sm:mb-10 flex flex-col items-center">
                 <span className="block whitespace-nowrap">No sabemos</span>
                 <span className="block whitespace-nowrap">quedarnos quietos</span>
               </h1>

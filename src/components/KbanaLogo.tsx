@@ -14,70 +14,37 @@ interface KbanaLogoProps {
 }
 
 /**
- * Logotipo oficial KBANA según Manual de Marca:
- * - Inclinación exacta de 10° (-skew-x-[10deg]) que rompe con la estabilidad
- *   y pone a la marca en movimiento (tanto marco como tipografía siguen los 10°).
- * - Tipografía geométrica ancha en mayúsculas (Moderniz).
+ * Logotipo oficial KBANA optimizado en WebP (recortado sin márgenes, 480x125, ~6.6 KB).
  */
 export function KbanaLogo({
   size = 'md',
   variant = 'outline-white',
-  accentColor = '#1E5C8B',
   withAnnotation = false,
   className = '',
 }: KbanaLogoProps) {
-  const sizeConfig = {
-    sm: 'px-3 py-1 text-xs sm:text-sm border-[1.5px]',
-    md: 'px-3.5 py-1 text-sm sm:text-base border-[2px]',
-    lg: 'px-5 py-1.5 text-lg sm:text-2xl border-[2px]',
-    xl: 'px-7 py-2.5 text-2xl sm:text-4xl border-[2.5px]',
+  const heightClass = {
+    sm: 'h-6 sm:h-[26px]',
+    md: 'h-7 sm:h-8',
+    lg: 'h-9 sm:h-11',
+    xl: 'h-12 sm:h-14',
   }[size];
 
-  const getVariantStyle = (): {
-    className: string;
-    style?: Record<string, string>;
-  } => {
-    switch (variant) {
-      case 'outline-black':
-        return {
-          className: 'bg-transparent border-[#0A0A0A] text-[#0A0A0A]',
-        };
-      case 'solid-white':
-        return {
-          className: 'bg-[#FFFFFF] border-[#0A0A0A] text-[#0A0A0A]',
-        };
-      case 'solid-black':
-        return {
-          className: 'bg-[#0A0A0A] border-[#FFFFFF] text-[#FFFFFF]',
-        };
-      case 'adaptive':
-        return {
-          className: 'text-[#FFFFFF]',
-          style: {
-            backgroundColor: accentColor,
-            borderColor: '#FFFFFF',
-          },
-        };
-      case 'outline-white':
-      default:
-        return {
-          className: 'bg-transparent border-[#FFFFFF] text-[#FFFFFF]',
-        };
-    }
-  };
-
-  const variantStyle = getVariantStyle();
+  const isDarkInk = variant === 'outline-black' || variant === 'solid-white';
+  const src = isDarkInk
+    ? '/images/manual/kbana-logo-black.webp'
+    : '/images/manual/kbana-logo-white.webp';
 
   const logoElement = (
-    <span
-      style={{
-        transform: 'skewX(-10deg)',
-        ...variantStyle.style,
-      }}
-      className={`inline-flex items-center justify-center leading-none select-none whitespace-nowrap shrink-0 font-display font-bold uppercase tracking-[0.06em] ${sizeConfig} ${variantStyle.className} ${className}`}
-    >
-      KBANA
-    </span>
+    <img
+      src={src}
+      alt="KBANA"
+      width={480}
+      height={125}
+      loading="eager"
+      decoding="async"
+      draggable={false}
+      className={`block w-auto select-none shrink-0 object-contain ${heightClass} ${className}`}
+    />
   );
 
   if (!withAnnotation) {

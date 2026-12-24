@@ -217,8 +217,8 @@ export function HeroSection({
         ref={copyRef}
         className="relative z-10 w-full max-w-[1360px] mx-auto px-5 sm:px-8 pb-12 sm:pb-16 lg:pb-20 pt-24 sm:pt-28 will-change-transform"
       >
-        <div className="mx-auto max-w-4xl text-center">
-          <h1 className="kbana-type text-[#FFFFFF] text-[clamp(1.38rem,5.2vw,4.5rem)] leading-[1.04] mb-8 sm:mb-10">
+        <div className="mx-auto w-full text-center">
+          <h1 className="kbana-type text-[#FFFFFF] text-[clamp(1.38rem,4.9vw,4.1rem)] leading-[1.04] mb-8 sm:mb-10 flex flex-col items-center">
             <span className="block whitespace-nowrap">No sabemos</span>
             <span className="block whitespace-nowrap">quedarnos quietos</span>
           </h1>
